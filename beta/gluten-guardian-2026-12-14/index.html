@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OliScan Kids</title><style>body{font:18px system-ui;background:#e5f7eb;color:#173f30;margin:0}main{max-width:480px;margin:auto;padding:20px}section,header{background:white;border-radius:24px;padding:20px;margin-bottom:16px}header{text-align:center}button,input{font:inherit;padding:15px;border-radius:14px}button{display:block;width:100%;border:0;background:#20794b;color:white;margin:10px 0;font-weight:bold}button.alt{background:#e1edff;color:#245e80}button:disabled{opacity:.65}header svg{width:120px;animation:bob 3s infinite}@keyframes bob{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){header svg{animation:none}}.note{padding:14px;background:#fff0c8;border-radius:14px}small{display:block} [hidden]{display:none!important}progress{width:100%;accent-color:#20794b}.trophy{padding:14px;border-radius:14px;background:#fff0c8;margin:10px 0}.locked{background:#edf0ed;color:#53645a}.confetti{font-size:32px;text-align:center;animation:pop .6s ease-out}@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.confetti{animation:none}}input{max-width:100%;box-sizing:border-box}/* Visual refresh: presentation only */
+body{background-color:#e5f7eb;background-image:radial-gradient(circle at 10% 12%,#fce59a 0 5px,transparent 6px),radial-gradient(circle at 85% 75%,#8ed9c2 0 6px,transparent 7px),linear-gradient(145deg,#e7f9e8,#d9f2ff);background-size:70px 80px,90px 100px,100% 100%;min-height:100vh}
+main{max-width:520px;padding:14px}
+header{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#f6ffbf 0,transparent 45%),linear-gradient(155deg,#b5f0c7,#d9f6ff 70%,#ffe49b);border:2px solid #fff;box-shadow:0 8px 22px #174f3820}
+header:before,header:after{position:absolute;top:24px;font-size:34px;pointer-events:none;opacity:.85}header:before{content:'🍎';left:20px;transform:rotate(-14deg)}header:after{content:'🔍';right:20px;transform:rotate(12deg)}
+header h1{margin:4px 0;color:#145e3d;font-size:clamp(30px,8vw,42px);letter-spacing:-1.5px;text-shadow:0 2px white}header svg{width:135px;filter:drop-shadow(0 6px 4px #22683b33)}header p{margin:10px 0}header button{max-width:210px;margin:10px auto 0}
+section{border:1px solid #c4e9d3;box-shadow:0 6px 18px #174f3815;padding:15px}section h2{color:#185d40;margin-top:5px}button{box-shadow:0 3px 0 #164f3428;min-height:48px;cursor:pointer}button:focus-visible{outline:3px solid #875800;outline-offset:3px}button:active{transform:translateY(1px)}button.alt{background:#e0f2ff;color:#17476b}
+#home:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#ffffffda}
+#home>button{margin:0;min-width:0;min-height:118px;padding:12px 7px;font-size:15px;line-height:1.25;border-radius:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#163e32;background:linear-gradient(145deg,#ddf8cf,#a9e5b6);border:1px solid #9dd5ad}
+#home>button:before{font-size:35px;line-height:1.2;display:block;filter:drop-shadow(0 3px 2px #0002)}
+#home>button:nth-of-type(1){grid-column:1/-1;min-height:112px;background:linear-gradient(120deg,#176c45,#269b62);color:white;border-color:#176c45;flex-direction:row;gap:16px}#home>button:nth-of-type(1):before{content:'🔎';font-size:48px}
+#home>button:nth-of-type(2):before{content:'🏷️'}#home>button:nth-of-type(3):before{content:'🧩'}#home>button:nth-of-type(4):before{content:'🗺️'}#home>button:nth-of-type(5):before{content:'🎒'}#home>button:nth-of-type(6):before{content:'⭐'}#home>button:nth-of-type(7):before{content:'🏆'}#home>button:nth-of-type(8):before{content:'🕵️'}#home>button:nth-of-type(9):before{content:'🔐'}
+#home>button:nth-of-type(2),#home>button:nth-of-type(5),#home>button:nth-of-type(8){background:linear-gradient(145deg,#e3f5ff,#b4dfff);border-color:#a7d4ed}
+#home>button:nth-of-type(3),#home>button:nth-of-type(6),#home>button:nth-of-type(7){background:linear-gradient(145deg,#fff8d2,#ffdf86);border-color:#e9ce83}
+#home>.note{grid-column:1/-1;margin:0;font-size:15px;line-height:1.5}
+#world,#academy,#trophy,#bag,#confidence,#practice,#mission{background-image:radial-gradient(circle at 95% 0%,#e3f5c9 0,transparent 145px)}
+#world #map button{min-height:90px;background:linear-gradient(110deg,#176c45,#248a61)}
+#awards .trophy,#loot .trophy{border:1px solid #e5c96a;box-shadow:0 3px 8px #0000000a}#awards .locked{border-color:#d9e2dc}
+#quiz h3,#confidenceBody h3,#missionBody h3{padding:15px;background:#edf9e6;border-radius:14px;border-left:5px solid #278953}
+#foodResult .note{border:2px solid #00000012}footer{text-align:center;font-size:13px;padding:8px 0 20px}
+@media(max-width:350px){#home:not([hidden]){grid-template-columns:1fr}#home>button{min-height:80px}header:before,header:after{font-size:24px}}
+/* Approved two-cat artwork: progressive enhancement; fallback stays functional */
+.approved-art{display:none;position:relative;aspect-ratio:3/2;width:100%;margin:0 auto 14px;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #174f3833}
+.approved-art img{display:block;width:100%;height:100%;object-fit:contain}
+.approved-art button{position:absolute;margin:0;padding:0;min-height:0;border:0;background:transparent!important;box-shadow:none;border-radius:12px;color:transparent;cursor:pointer}
+.approved-art button:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 7px #125b36}
+.approved-art button:hover{background:#ffffff20!important}
+body.art-ready .approved-art{display:block}
+@media(min-width:760px){body.art-ready main{max-width:1100px}body.art-ready main:has(#home:not([hidden]))>header{display:none}body.art-ready #home>button:is(:nth-of-type(1),:nth-of-type(3),:nth-of-type(4),:nth-of-type(5),:nth-of-type(6),:nth-of-type(7)){display:none}body.art-ready #home:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}body.art-ready #home>.note{grid-column:1/-1}}
+@media(max-width:759px){.approved-art button{display:none}body.art-ready .approved-art{border-radius:12px} }
+main:has(#home[hidden]) .approved-art{display:none}
+.guardian{background:#fff;border-radius:14px;padding:12px;margin:12px 0;overflow-wrap:anywhere}.guardian h3,.guardian h4{margin:8px 0}.guardian p{white-space:pre-wrap}.guardian-red,.guardian-yellow{padding:10px;border-radius:12px;margin:8px 0}.guardian-red{background:#fde3e3;color:#a11515}.guardian-yellow{background:#fff0b7;color:#765000}.guardian-mark-red{color:#a11515;font-weight:800;background:#fde3e3}.guardian-mark-yellow{color:#765000;font-weight:800;background:#fff0b7}.food-library-menu{grid-column:1/-1;border:2px solid #a4d7ae;background:#effbe4;padding:14px;border-radius:20px}.food-library-menu h2{margin:0}.food-library-menu button{min-height:50px}.lib-card{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;padding:12px;border-radius:16px;margin:10px 0;background:#fff;border:1px solid #d0e6d6}.lib-pic{font-size:40px;text-align:center;background:#eff8e8;border-radius:14px;padding:8px}.lib-card h3{font-size:18px;margin:0 0 5px}.lib-card p{margin:0;font-size:16px}.lib-card button{font-size:14px;padding:8px;min-height:44px}.lib-red h3{color:#a11515}.lib-yellow h3,.lib-tricky h3{color:#765000}.lib-green h3{color:#175e3e}/* Beta navigation and fallback */ .approved-art{display:none!important} #home>button{display:flex!important} #home>button:nth-of-type(1){grid-column:1/-1} .food-library-menu{grid-column:1/-1} .beta-notice{font-size:14px;padding:10px;border:1px solid #d4b64d;background:#fff4ce;border-radius:12px;margin-bottom:12px} .lib-pic{min-height:54px} </style><main><p class="beta-notice">Development beta — for learning and testing with an adult. Do not use scanner results alone to decide whether to eat a food.</p><header><svg viewBox="0 0 200 190" aria-label="Oli the food detective" role="img"><path d="M76 146 L70 168 L54 168 M124 146 L130 168 L146 168 M48 70 Q20 67 22 100 M152 70 L171 49" stroke="#20794b" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M100 15 L155 37 V87 Q155 127 100 155 Q45 127 45 87 V37 Z" fill="#39a76d" stroke="#20794b" stroke-width="4"/><path d="M100 28 L143 46 V87 Q143 116 100 141 Q57 116 57 87 V46 Z" fill="#75d69a"/><ellipse cx="81" cy="73" rx="6" ry="9" fill="#173f30"/><ellipse cx="119" cy="73" rx="6" ry="9" fill="#173f30"/><path d="M85 93 Q100 112 115 93" fill="#173f30"/><circle cx="69" cy="89" r="7" fill="#f5adaa"/><circle cx="131" cy="89" r="7" fill="#f5adaa"/><circle cx="177" cy="34" r="16" fill="#eafbff" stroke="#345a6b" stroke-width="5"/><path d="M166 47 L154 61" stroke="#345a6b" stroke-width="7"/></svg><h1>OliScan Kids</h1><b>Your little food detective!</b><p id="hello">Hi, Olivia! Let's investigate together!</p><button class="alt" onclick="say(hello.textContent)">🔊 Hear Oli</button></header><div class="approved-art"><img src="assets/approved-two-cat-dashboard.png" alt="Two cartoon cat detectives welcome you to OliScan Kids" onload="document.body.classList.add('art-ready')" onerror="document.body.classList.remove('art-ready')"><button aria-label="Scan My Food" title="Scan My Food" style="left:27%;top:26%;width:23%;height:17%" onclick="show('food');startCamera()"></button><button aria-label="Confidence Challenge" title="Confidence Challenge" style="left:51%;top:26%;width:24%;height:17%" onclick="show('confidence');confidence()"></button><button aria-label="Adventure World" title="Adventure World" style="left:27%;top:44%;width:23%;height:16%" onclick="show('world');world()"></button><button aria-label="Oli’s Backpack" title="Oli’s Backpack" style="left:51%;top:44%;width:24%;height:16%" onclick="show('bag');bag()"></button><button aria-label="Detective Academy" title="Detective Academy" style="left:27%;top:61%;width:23%;height:17%" onclick="show('academy');render()"></button><button aria-label="Trophy Room" title="Trophy Room" style="left:51%;top:61%;width:24%;height:17%" onclick="show('trophy');trophies()"></button><button aria-label="Scan shortcut" title="Scan shortcut" style="left:82%;top:12%;width:17%;height:10%" onclick="show('food');startCamera()"></button><button aria-label="Learn shortcut" title="Learn shortcut" style="left:82%;top:23%;width:17%;height:10%" onclick="show('academy');render()"></button><button aria-label="Play shortcut" title="Play shortcut" style="left:82%;top:33%;width:17%;height:9%" onclick="show('world');world()"></button><button aria-label="Earn badges shortcut" title="Earn badges shortcut" style="left:82%;top:42%;width:17%;height:9%" onclick="show('trophy');trophies()"></button><button aria-label="Settings" title="Settings" style="left:32%;top:85%;width:7%;height:9%" onclick="parentGate()"></button><button aria-label="Home" title="Home" style="left:41%;top:84%;width:9%;height:11%" onclick="show('home')"></button><button aria-label="Progress" title="Progress" style="left:51%;top:85%;width:8%;height:9%" onclick="show('trophy');trophies()"></button><button aria-label="Grown-up corner" title="Grown-up corner" style="left:61%;top:85%;width:8%;height:9%" onclick="parentGate()"></button></div><section id="home"><button style="font-size:27px;padding:28px 12px" onclick="show('food');startCamera()">▥ Scan My Food</button><button class="alt" onclick="show('food');manualFood()">🔎 Find My Food by barcode</button><button onclick="show('confidence');confidence()">🧠 Confidence Challenge</button><button onclick="show('world');world()">🗺️ Adventure World</button><button class="alt" onclick="show('bag');bag()">🎒 Oli’s Backpack</button><button onclick="show('academy');render()">⭐ Detective Academy</button><button class="alt" onclick="show('trophy'); trophies()">🏆 Oli’s Trophy Room</button><button onclick="show('practice')">🔎 Practice scanner</button><button class="alt" onclick="parentGate()">Grown-up corner</button><p class="note">Learn the clues: recognize, avoid, or wait and verify. For real foods, match the package, follow your family’s food safety plan and get help when unsure.</p></section><section id="food" hidden><h2>🔎 Scan My Food</h2><p id="scanHint">Put the whole barcode inside the camera view.</p><div id="reader" style="width:100%;position:relative"></div><p id="cameraStatus" role="status"></p><button id="retryCamera" hidden onclick="startCamera()">📷 Try camera again</button><button id="manualToggle" class="alt" onclick="manualFood()">⌨️ Type barcode instead</button><div id="manualPanel" hidden><label for="foodCode">Barcode numbers</label><input id="foodCode" inputmode="numeric" autocomplete="off" maxlength="14" style="width:100%"><button onclick="lookupFood()">Check my food</button></div><div id="foodResult" aria-live="polite"></div><button id="scanAgain" hidden onclick="startCamera()">🔄 Scan Another Food</button><button class="alt" onclick="show('home')">Home</button></section><section id="academy" hidden><h2>Gluten Detective Academy</h2><p id="stars"></p><progress id="progress" max="15" value="0"></progress><div id="quiz"></div><button class="alt" onclick="show('home')">Home</button></section><section id="trophy" hidden><h2>🏆 Oli’s Trophy Room</h2><div id="awards"></div><button onclick="show('home')">Home</button></section><section id="practice" hidden><h2>Practice scanner</h2><p>Pretend examples only. No real scanning.</p><button onclick="demo(0)">Wheat crackers</button><button onclick="demo(1)">Unknown snack</button><button onclick="demo(2)">Gluten-free label</button><p id="result" role="status" class="note"></p><button class="alt" onclick="say(result.textContent)">Hear explanation</button><button onclick="show('home')">Home</button></section><section id="confidence" hidden><h2>🧠 Confidence Challenge</h2><p>Practice the new questions, even if you already earned your Academy badges.</p><div id="confidenceBody"></div><button class="alt" onclick="show('home')">Home</button></section><section id="world" hidden><h2>🗺️ Adventure World</h2><div id="map"></div><button class="alt" onclick="show('home')">Home</button></section><section id="mission" hidden><h2 id="missionTitle"></h2><div id="missionBody"></div><button class="alt" onclick="show('world');world()">Back to map</button></section><section id="bag" hidden><h2>🎒 Oli’s Backpack</h2><div id="loot"></div><button onclick="show('home')">Home</button></section><section id="parent" hidden><h2>Grown-up corner</h2><p id="dashboard"></p><button class="alt" id="sound" onclick="toggleSound()">Sound effects: Off</button><p>Real barcode lookup uses Open Food Facts, which may contain incorrect or incomplete records. Never treat a scan as proof of safety. Verify the physical package and preparation. Camera and lookup require internet access for initial loading and lookup. The PIN is a local child-deterrent, not secure authentication.</p><label for="nick">Nickname</label><input id="nick" maxlength="30"><button onclick="rename()">Save nickname</button><button onclick="if(confirm('Reset progress?')){reset();adv=[0,0];saveAdv();dashboard();alert('Progress reset')}">Reset progress</button><small>Progress and nickname stay on this device when storage is available.</small><button onclick="show('home')">Home</button></section><footer>Made especially for Olivia 💚 · Version 1.5.4</footer></main><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script>const $=x=>document.getElementById(x);let s={n:0,score:0},nameValue='Olivia';try{let v=JSON.parse(localStorage.getItem('oliProgress'));if(v&&Number.isInteger(v.n)&&v.n>=0&&v.n<=15&&Number.isInteger(v.score)&&v.score>=0&&v.score<=v.n)s=v;nameValue=localStorage.getItem('oliName')||'Olivia'}catch(e){}function save(){try{localStorage.setItem('oliProgress',JSON.stringify(s))}catch(e){}}function greet(){$('hello').textContent='Hi, '+nameValue+"! Let's investigate together!";$('nick').value=nameValue}greet();function rename(){nameValue=$('nick').value.trim()||'Olivia';try{localStorage.setItem('oliName',nameValue)}catch(e){}greet()}function show(id){if(id!=='food')leaveFood();for(let x of ['home','academy','practice','parent','trophy','world','mission','bag','confidence','food'])$(x).hidden=x!==id;if(id==='parent')dashboard()}function say(t){if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u)}else alert('Voice unavailable')}const qs=[["Which grain contains gluten?", ["Rice", "Wheat", "Corn"], 1, "Wheat contains gluten. Plain rice and corn do not."], ["Which plain food is naturally gluten-free?", ["Fresh apple", "Wheat bread", "Barley cereal"], 0, "Fresh apples naturally contain no gluten."], ["A cracker lists wheat flour. What is your decision?", ["Eat", "Avoid", "It depends on color"], 1, "Wheat flour contains gluten. Choose another cracker."], ["Which grain contains gluten?", ["Corn", "Rice", "Rye"], 2, "Rye contains gluten."], ["Plain boiled eggs with no added ingredients are…", ["Naturally gluten-free", "Made of wheat", "A gluten grain"], 0, "Plain eggs naturally contain no gluten."], ["Find the gluten clue: rice, sugar, barley malt.", ["Sugar", "Barley malt", "Rice"], 1, "Barley malt contains gluten."], ["Which label is useful evidence?", ["Blue wrapper", "Gluten-free statement", "Sale price"], 1, "A gluten-free statement is useful evidence; check the actual package and any personal restrictions."], ["A label is missing. What is your decision?", ["Eat", "Avoid forever", "Wait until verified"], 2, "Missing information means wait, not guess."], ["What is cross-contact?", ["Gluten transfers through shared tools", "A fruit", "A dance"], 0, "Crumbs or flour can transfer through shared tools."], ["Plain rice cooked in a clean pot is…", ["Naturally gluten-free", "A gluten grain", "Always wheat"], 0, "Plain rice is naturally gluten-free. Added ingredients and preparation can change that."], ["Find the gluten clue: corn, rye flour, salt.", ["Corn", "Salt", "Rye flour"], 2, "Rye flour contains gluten."], ["Which oats should you look for on a gluten-free diet?", ["Any oats", "Oats labeled gluten-free", "Oats with barley malt"], 1, "Oats can have gluten cross-contact; look for gluten-free oats if oats are suitable for you."], ["A scanner shows the wrong product. What now?", ["Trust it", "Wait and verify the correct product", "Eat anyway"], 1, "A wrong product cannot tell you what is in your food."], ["A shared toaster has wheat crumbs. What now?", ["Use a clean dedicated toaster", "Ignore crumbs", "Brush the bread"], 0, "Shared toaster crumbs can transfer gluten."], ["Can a scanner guarantee a real product is safe?", ["Yes", "No", "Only if green"], 1, "No. Check the actual package and preparation; get help when unsure."]];
+let soundOn=false, audio;try{let v=JSON.parse(localStorage.getItem('oliKidsV11'));if(v&&Number.isInteger(v.n)&&v.n>=0&&v.n<=15&&Number.isInteger(v.score)&&v.score>=0&&v.score<=v.n)s=v;else{let old=JSON.parse(localStorage.getItem('oliKidsProgress'));if(old&&Number.isInteger(old.n)&&old.n>=0&&old.n<=5&&Number.isInteger(old.score)&&old.score>=0&&old.score<=old.n&&old.n>s.n)s=old}nameValue=localStorage.getItem('oliName')||localStorage.getItem('oliKidsName')||nameValue;soundOn=localStorage.getItem('oliKidsSound')==='on'}catch(e){}greet();save=function(){try{localStorage.setItem('oliKidsV11',JSON.stringify(s))}catch(e){}};function reset(){s={n:0,score:0};save();dashboard()}function toggleSound(){soundOn=!soundOn;try{localStorage.setItem('oliKidsSound',soundOn?'on':'off')}catch(e){}dashboard();chime()}function chime(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=660;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);o.start();o.stop(audio.currentTime+.25)}catch(e){}}const badges=['Junior Food Detective','Label Explorer','Master Food Detective'];function trophies(){$('awards').replaceChildren();badges.forEach((name,i)=>{let d=document.createElement('div');d.className='trophy '+(s.n<(i+1)*5?'locked':'');d.textContent=(s.n>=(i+1)*5?'🏅 ':'🔒 ')+name+' — '+(s.n>=(i+1)*5?'Earned':'Complete level '+(i+1));$('awards').append(d)});let p=document.createElement('p');p.textContent='⭐ '+s.score+' total stars';$('awards').append(p)}function dashboard(){$('dashboard').textContent=s.n+'/15 questions completed · '+s.score+' stars · '+Math.floor(s.n/5)+'/3 badges';$('sound').textContent='Sound effects: '+(soundOn?'On':'Off')}function button(t,f,parent){let b=document.createElement('button');b.textContent=t;b.onclick=f;parent.append(b);return b}function render(){let q=$('quiz');q.replaceChildren();$('stars').textContent='⭐ '+s.score+' stars · '+s.n+'/15 completed';$('progress').value=s.n;if(s.n===15){q.textContent='🏆 All missions complete!';button('Visit trophy room',()=>{show('trophy');trophies()},q);return}let a=qs[s.n],h=document.createElement('h3');h.textContent='Level '+(Math.floor(s.n/5)+1)+' · '+a[0];q.append(h);button('🔊 Read question and choices',()=>say(a[0]+' '+a[1].join('. ')),q).className='alt';a[1].forEach((t,i)=>{button(t,()=>{q.querySelectorAll('button').forEach(x=>x.disabled=true);let correct=i===a[2];if(correct){s.score++;chime()}s.n++;save();$('stars').textContent='⭐ '+s.score+' stars · '+s.n+'/15 completed';$('progress').value=s.n;let p=document.createElement('p');p.className='note';p.textContent=(correct?'Great detective work! ⭐ ':'Good try! ')+a[3];q.append(p);if(s.n%5===0){let d=document.createElement('div');d.className='confetti';d.textContent='🎉 🏅 🎉';q.append(d);let label=document.createElement('p');label.textContent='Badge earned: '+badges[s.n/5-1];q.append(label)}button('🔊 Hear feedback',()=>say(p.textContent),q);button('Continue',render,q)},q).className='alt'})}function demo(i){$('result').textContent=['🔴 Avoid: pretend snack lists wheat, a gluten-containing grain.','🟡 Wait: the ingredients are unknown. Verify before eating.','🟢 Practice clue: gluten-free label found. For real foods, verify the package and preparation.'][i];$('result').style.background=['#fde3e3','#fff0c8','#def5e5'][i]}
+let adv=[0,0];try{let a=JSON.parse(localStorage.getItem('oliAdventure12'));if(Array.isArray(a)&&a.length===2&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=5))adv=a}catch(e){}function saveAdv(){try{localStorage.setItem('oliAdventure12',JSON.stringify(adv))}catch(e){}}const missions=[{"title": "🛒 Grocery Store Mission", "reward": "🛒 Grocery Detective", "item": "🔦 Detective flashlight", "questions": [["Choose a naturally gluten-free plain food.", ["Fresh banana", "Wheat roll", "Barley soup"], 0, "Plain bananas naturally contain no gluten."], ["Pretend cereal lists barley malt.", ["Avoid", "Eat", "Trust the picture"], 0, "Barley malt contains gluten."], ["A pretend snack has no label.", ["Eat", "Wait and verify", "Guess"], 1, "An unknown product needs checking before eating."], ["Which plain grain belongs in your gluten-free basket?", ["Rye", "Wheat", "Rice"], 2, "Plain rice is naturally gluten-free."], ["A scoop has wheat flour on it.", ["Use a clean scoop", "Use it anyway", "Shake it once"], 0, "Clean tools help prevent gluten cross-contact."]]}, {"title": "🍎 Food Sorting Game", "reward": "🍎 Label Sorting Champion", "item": "🧢 Explorer cap", "questions": [["Plain fresh carrot.", ["Naturally gluten-free", "Contains gluten", "Unknown"], 0, "Plain carrots naturally contain no gluten."], ["Regular wheat pasta.", ["Naturally gluten-free", "Contains gluten", "Unknown"], 1, "Wheat pasta contains gluten."], ["Unwrapped cookie with unknown ingredients.", ["Naturally gluten-free", "Contains gluten for sure", "Unknown — wait"], 2, "We cannot determine the ingredients."], ["Plain corn kernels.", ["Contains gluten", "Naturally gluten-free", "Unknown"], 1, "Plain corn naturally contains no gluten."], ["Barley flour.", ["Naturally gluten-free", "Contains gluten", "Unknown"], 1, "Barley contains gluten."]]}];function world(){let m=$('map');m.replaceChildren();missions.forEach((a,i)=>{let locked=i===1&&adv[0]<5;let b=button(a.title+' · '+adv[i]+'/5'+(locked?' 🔒':''),()=>{show('mission');play(i)},m);b.disabled=locked});}function bag(){let m=$('loot');m.replaceChildren();missions.forEach((a,i)=>{let d=document.createElement('p');d.className='trophy';d.textContent=adv[i]===5?a.item+' — collected':'🔒 Mystery accessory — complete '+a.title;m.append(d)})}function mood(happy){let face=document.querySelector('header svg path[fill="#173f30"]');if(face)face.setAttribute('d',happy?'M85 93 Q100 120 115 93':'M85 98 Q100 88 115 98')}function play(i){let a=missions[i],m=$('missionBody');$('missionTitle').textContent=a.title;m.replaceChildren();if(adv[i]===5){m.textContent='🎉 Mission complete! '+a.reward;return}let q=a.questions[adv[i]],h=document.createElement('h3');h.textContent=q[0];m.append(h);button('🔊 Hear question',()=>say(q[0]+'. '+q[1].join('. ')),m).className='alt';q[1].forEach((t,j)=>button(t,()=>{m.querySelectorAll('button').forEach(b=>b.disabled=true);let ok=j===q[2];mood(ok);let p=document.createElement('p');p.className='note';p.textContent=(ok?'Great work! ':'Try again! ')+q[3];m.append(p);if(ok){adv[i]++;saveAdv();chime();if(adv[i]===5){let d=document.createElement('div');d.className='confetti';d.textContent='🎉 🏅 🎒';m.append(d)}}button('🔊 Hear feedback',()=>say(p.textContent),m);button(ok?'Continue':'Try again',()=>play(i),m)},m).className='alt')}const oldTrophies=trophies;trophies=function(){oldTrophies();missions.forEach((a,i)=>{let d=document.createElement('div');d.className='trophy '+(adv[i]===5?'':'locked');d.textContent=(adv[i]===5?'🏅 ':'🔒 ')+a.reward;$('awards').append(d)})};const oldDashboard=dashboard;dashboard=function(){oldDashboard();$('dashboard').textContent+=' · Adventure missions: '+adv.filter(x=>x===5).length+'/2'};function parentGate(){let pin;try{pin=localStorage.getItem('oliParentPin');if(!pin){let p=prompt('Grown-up: create a 4-digit PIN.');if(!p||!/^\d{4}$/.test(p))return;if(prompt('Confirm PIN')!==p){alert('PINs do not match');return}localStorage.setItem('oliParentPin',p);pin=p}else if(prompt('Enter grown-up PIN')!==pin){alert('Incorrect PIN');return}show('parent')}catch(e){alert('Local storage unavailable. Grown-up settings are locked.')}}
+let ci=0;function confidence(){let m=$('confidenceBody');m.replaceChildren();let all=qs.concat(...missions.map(x=>x.questions));if(ci>=all.length){m.textContent='🎉 All 25 confidence challenges complete!';button('Play again',()=>{ci=0;confidence()},m);return}let a=all[ci],h=document.createElement('h3');h.textContent=(ci+1)+'/25 · '+a[0];m.append(h);button('🔊 Hear question',()=>say(a[0]+'. '+a[1].join('. ')),m).className='alt';a[1].forEach((t,j)=>button(t,()=>{m.querySelectorAll('button').forEach(b=>b.disabled=true);let ok=j===a[2];mood(ok);if(ok)chime();let p=document.createElement('p');p.className='note';p.textContent=(ok?'Great detective work! ':'Keep learning! ')+a[3];m.append(p);button('🔊 Hear explanation',()=>say(p.textContent),m);button(ok?'Next challenge':'Try again',()=>{if(ok)ci++;confidence()},m)},m).className='alt')}
+let camera=null,cameraQueue=Promise.resolve(),cameraWanted=false,lookupSeq=0,scanEpoch=0,audioCtx=null;
+function unlockAudio(){try{let A=window.AudioContext||window.webkitAudioContext;if(A){audioCtx=audioCtx||new A();audioCtx.resume().catch(()=>{})}}catch(e){}}
+function beep(){try{if(!audioCtx||audioCtx.state!=='running')return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.2)}catch(e){}}
+function stopCamera(){cameraWanted=false;scanEpoch++;cameraQueue=cameraQueue.catch(()=>{}).then(async()=>{if(camera){try{await camera.stop()}catch(e){}try{camera.clear()}catch(e){}camera=null}});return cameraQueue}
+function leaveFood(){lookupSeq++;stopCamera();}
+function manualFood(){lookupSeq++;stopCamera();$('foodResult').replaceChildren();$('scanAgain').hidden=true;$('manualPanel').hidden=false;$('manualToggle').hidden=true;$('retryCamera').hidden=false;$('cameraStatus').textContent='Type the numbers under the barcode.';$('foodCode').focus()}
+function startCamera(){unlockAudio();if(cameraWanted)return;cameraWanted=true;let epoch=++scanEpoch;lookupSeq++;$('foodResult').replaceChildren();$('foodCode').value='';$('manualPanel').hidden=true;$('manualToggle').hidden=false;$('retryCamera').hidden=true;$('scanAgain').hidden=true;$('scanHint').hidden=false;$('cameraStatus').textContent='Opening camera…';cameraQueue=cameraQueue.catch(()=>{}).then(async()=>{if(!cameraWanted||epoch!==scanEpoch||$('food').hidden)return;try{if(!window.Html5Qrcode)throw Error('Scanner library unavailable');camera=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF],useBarCodeDetectorIfSupported:true});await camera.start({facingMode:'environment'},{fps:18,disableFlip:false},code=>{if(!cameraWanted||epoch!==scanEpoch||$('food').hidden||!validCode(code))return;cameraWanted=false;beep();$('foodCode').value=code;lookupFood()},()=>{});if(cameraWanted&&epoch===scanEpoch)$('cameraStatus').textContent='🔍 Looking for your barcode…'}catch(e){if(epoch!==scanEpoch)return;cameraWanted=false;if(camera){try{await camera.stop()}catch(e){}try{camera.clear()}catch(e){}camera=null}$('retryCamera').hidden=false;$('cameraStatus').textContent='Camera unavailable. Try again or type the barcode.'}})}
+function validCode(c){if(!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(c))return false;let sum=0;for(let i=c.length-2,j=0;i>=0;i--,j++)sum+=Number(c[i])*(j%2===0?3:1);return (10-sum%10)%10===Number(c.at(-1))}
+function foodCard(title,msg,color,product){let r=$('foodResult');r.replaceChildren();let d=document.createElement('div');d.className='note';d.style.background=color;let h=document.createElement('h2');h.textContent=title;d.append(h);if(product){let n=document.createElement('h3');n.textContent=product.product_name||'Unknown product';d.append(n);if(/^https:\/\/images\.openfoodfacts\.org\//.test(product.image_front_small_url||'')){let im=document.createElement('img');im.src=product.image_front_small_url;im.alt='Database package photo';im.style='max-width:100%;max-height:160px;object-fit:contain';d.append(im)}}let p=document.createElement('p');p.textContent=msg;d.append(p);button('🔊 Hear Oli',()=>say(title+'. '+msg),d).className='alt';r.append(d);return d}
+function isPlainWaterCandidate(p,ing){let name=(p.product_name||'').toLowerCase().replace(/[-–—]/g,' ').trim();let excluded=/\b(flavou?red|flavou?ring|sweetened|juice|protein|malt|vitamin|energy|tonic|coconut|fruit|enhanced|electrolyte|drink mix|sparkling|carbonated)\b/i;if(excluded.test(name))return false;let named=/\b(?:purified(?: drinking)? water|spring water|water spring|distilled water|plain (?:bottled )?water|drinking water|mineral water|bottled water)\b/i.test(name);let categorized=(p.categories_tags||[]).some(t=>['en:waters','en:spring-waters','en:mineral-waters','en:drinking-waters','en:purified-waters','en:purified-water','en:still-waters','en:distilled-waters','en:bottled-waters'].includes(t));return (named||(categorized&&/\bwater\b/i.test(name)))&&!excluded.test(ing||'')}
+async function lookupFood(){let seq=++lookupSeq;stopCamera();$('scanHint').hidden=true;$('retryCamera').hidden=true;$('scanAgain').hidden=false;$('cameraStatus').textContent='';let c=$('foodCode').value.trim();if(!validCode(c)){foodCard('🟡 Check the barcode','Type all the barcode numbers from the package. If the code is short or unclear, wait and get help.','#fff0c8');return}foodCard('Looking for your food…','Barcode received! Finding product information.','#fff0c8');try{let res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=code,product_name,brands,image_front_small_url,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,labels_tags,categories_tags',{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!res.ok)throw Error('lookup');let data=await res.json();if(seq!==lookupSeq)return;let p=data.product;if(data.status!==1||!p||String(p.code||'').replace(/^0+/,'')!==c.replace(/^0+/, '')||!p.product_name){foodCard('🟡 Wait! Food not found','Do not eat it yet. Check the package or get help.','#fff0c8');return}let ing=p.ingredients_text_en||p.ingredients_text||'', tags=(p.allergens_tags||[]).join(' '), traces=(p.traces_tags||[]).join(' '), label=(p.labels_tags||[]).includes('en:gluten-free');let clue=/\b(wheat|barley|rye|triticale|spelt|farro|durum|semolina|einkorn|emmer|malt|gluten)\b/i;let found=(ing.replace(/\bgluten[- ]free\b/gi,'')+' '+tags).match(clue);let d;let water=isPlainWaterCandidate(p,ing);if(found){d=foodCard('🔴 Choose another food','Oli found a gluten-related clue: '+found[0]+'. Choose another food for now.','#fde3e3',p)}else{d=foodCard('🟡 Wait! Check your food',label?'Oli found a gluten-free label in the database. Can you find it on your own package?':water?'Plain water is naturally gluten-free. Check that your bottle contains only plain water.':'Oli needs more clues. Look for a gluten-free label on your package.','#fff0c8',p);let warning=clue.test(traces)||/\b(oats?)\b/i.test(ing);if(warning){let n=document.createElement('p');n.textContent='Extra checking needed: possible gluten cross-contact or oats. Follow your family’s food safety plan and get help.';d.append(n)}else{let verify=document.createElement('div');d.append(verify);let active=()=>seq===lookupSeq&&d.isConnected&&$('foodResult').contains(d)&&!$('food').hidden;function question(step){if(!active())return;verify.replaceChildren();let q=document.createElement('p');q.textContent=step===1?'Clue 1 of 2: Does your actual package match the food Oli found? Check the name and picture if available.':water?'Clue 2 of 2: Is it sealed plain water with no added ingredients (check the ingredient list if present)?':'Clue 2 of 2: Does your actual package clearly say gluten-free?';verify.append(q);button('🔊 Hear this question',()=>say(q.textContent),verify).className='alt';button(step===1?'Yes, my package matches':water?'Yes, it is plain water':'Yes, I see gluten-free on my package',()=>{if(!active()||!q.isConnected)return;if(step===1){question(2);return}let g=foodCard(water?'🟢 Plain water clue confirmed':'🟢 Gluten-free label found!', 'Great detective work! You checked your package. Follow your family’s food safety plan. If anything is different or uncertain, wait and get help.','#def5e5',p);let n=document.createElement('small');n.textContent='Package clues confirmed by you, not independently verified by Oli. A scan cannot guarantee safety.';g.append(n)},verify);button('No / Not sure',()=>{if(!active()||!q.isConnected)return;verify.replaceChildren();let n=document.createElement('p');n.textContent='Good detective decision! Do not eat it yet. Ask a grown-up for help or scan another food.';verify.append(n);button('🔊 Hear this advice',()=>say(n.textContent),verify).className='alt'},verify).className='alt'}question(1)}}let details=document.createElement('details');let summary=document.createElement('summary');summary.textContent='Ingredient information for grown-ups';details.append(summary);let text=document.createElement('p');text.textContent=ing||'No ingredients available.';details.append(text);d.append(details);let source=document.createElement('small');source.textContent='Source: Open Food Facts. Database information may be wrong. Never use this result alone to decide a food is safe.';d.append(source)}catch(e){if(seq===lookupSeq)foodCard('🟡 Wait! Could not check','Check your internet connection or ask for help. Do not eat an unverified food.','#fff0c8')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCamera();if(!$('food').hidden){$('retryCamera').hidden=false;$('cameraStatus').textContent='Camera paused. Tap Try camera again to resume.'}}});
+window.addEventListener('pagehide',()=>{leaveFood()});
+// OliScan Kids v1.6.0 Smart Food Detective
+lookupFood = async function () {
+  const seq = ++lookupSeq;
+  stopCamera();
+  $('scanHint').hidden = true;
+  $('retryCamera').hidden = true;
+  $('scanAgain').hidden = false;
+  $('cameraStatus').textContent = '';
+
+  const c = $('foodCode').value.trim();
+
+  if (!validCode(c)) {
+    foodCard('🟡 MAYBE - Invalid barcode',
+      'Check the barcode numbers and try again.',
+      '#fff0c8');
+    return;
+  }
+
+  foodCard('🔎 Investigating...',
+    'Oli is searching the online food database.',
+    '#fff0c8');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const fields = 'code,product_name,brands,image_front_small_url,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,labels_tags,categories_tags';
+
+    const response = await fetch(
+      'https://world.openfoodfacts.org/api/v2/product/' +
+      c + '.json?fields=' + fields,
+      {signal: controller.signal}
+    );
+
+    if (!response.ok) throw Error('Lookup failed');
+
+    const data = await response.json();
+    if (seq !== lookupSeq) return;
+
+    const p = data.product;
+
+    if (data.status !== 1 || !p || !p.product_name ||
+        String(p.code || '').replace(/^0+/, '') !==
+        c.replace(/^0+/, '')) {
+      foodCard('🟡 MAYBE - Product not found',
+        'Do not eat it yet. Check with a trusted adult.',
+        '#fff0c8');
+      return;
+    }
+
+    const ing = p.ingredients_text_en ||
+      p.ingredients_text || '';
+
+    const allergens = (p.allergens_tags || []).join(' ');
+    const traces = (p.traces_tags || []).join(' ');
+    const labels = p.labels_tags || [];
+
+    const gf = labels.includes('en:gluten-free');
+
+    const gluten = /\b(wheat|barley|rye|triticale|spelt|farro|durum|semolina|einkorn|emmer|malt|gluten)\b/i;
+
+    const ingredientClue = ing.replace(
+      /\bgluten[- ]free\b/gi, ''
+    );
+
+    const found = (ingredientClue + ' ' + allergens)
+      .match(gluten);
+
+    const risk = gluten.test(traces);
+    const oats = /\boats?\b/i.test(ing);
+    const water = isPlainWaterCandidate(p, ing);
+
+    let d;
+
+    if (found && gf) {
+      d = foodCard(
+        '🟡 MAYBE - Conflicting information',
+        'The database lists gluten-free but also contains a gluten-related clue. Wait and ask a trusted adult.',
+        '#fff0c8', p);
+    } else if (found) {
+      d = foodCard(
+        '🔴 NO - Gluten clue detected',
+        'Oli found ' + found[0] +
+        ' in the online information. Choose another food.',
+        '#fde3e3', p);
+    } else if (risk || oats) {
+      d = foodCard(
+        '🟡 MAYBE - Extra checking needed',
+        'Possible cross-contact or oats. Follow your family food safety plan and ask a trusted adult.',
+        '#fff0c8', p);
+    } else if (gf && ing.trim()) {
+      d = foodCard(
+        '🟢 YES - Gluten-free evidence found',
+        'The online database lists this product as gluten-free. Check that your package matches and still says gluten-free. This is not a safety guarantee.',
+        '#def5e5', p);
+    } else if (water) {
+      d = foodCard(
+        '🟡 MAYBE - Plain water candidate',
+        'Plain water is naturally gluten-free. Check that this is sealed plain water with no added ingredients.',
+        '#fff0c8', p);
+    } else {
+      d = foodCard(
+        '🟡 MAYBE - Not enough evidence',
+        'Oli could not confirm gluten-free status online. Wait before eating and ask a trusted adult.',
+        '#fff0c8', p);
+    }
+
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'See online food evidence';
+    details.append(summary);
+
+    const evidence = document.createElement('p');
+    evidence.textContent =
+      'Gluten-free label in database: ' +
+      (gf ? 'Yes' : 'Not found') +
+      '. Ingredients: ' + (ing || 'Unavailable') +
+      '. Allergens: ' + (allergens || 'Not reported') +
+      '. Traces: ' + (traces || 'Not reported');
+
+    details.append(evidence);
+    d.append(details);
+
+    const source = document.createElement('small');
+    source.textContent =
+      'Source: Open Food Facts. Records may be incomplete or outdated. Missing allergen information does not prove safety.';
+    d.append(source);
+
+    const link = document.createElement('a');
+    link.href = 'https://world.openfoodfacts.org/product/' + c;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'View online product record';
+    d.append(link);
+
+  } catch (e) {
+    if (seq === lookupSeq) {
+      foodCard(
+        '🟡 MAYBE - Online search unavailable',
+        'Oli could not check this food. Wait before eating and ask a trusted adult.',
+        '#fff0c8');
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+document.querySelector('footer').textContent =
+  'Made especially for Olivia 💚 · Version 1.6.0';
+// OliScan Kids v1.7.0 — Scan My Ingredients
+(() => {
+  const panel = document.createElement('section');
+  panel.id = 'ingredientScanner'; panel.hidden = true;
+  panel.innerHTML = `<h2>📸 Scan My Ingredients</h2><p>Take a clear photo of the entire ingredient list and allergen warnings. Include every line.</p><label for="oliPhoto">Ingredient label photo</label><input id="oliPhoto" type="file" accept="image/*" capture="environment"><p id="oliOCRStatus" role="status"></p><button class="alt" id="oliGuide">🔊 Hear photo tips</button><div id="oliPreviewBox" hidden><p>Keep all ingredients and warnings inside the selected area. Drag the sliders to trim unrelated edges.</p><div style="position:relative"><img id="oliPreview" alt="Your label photo" style="width:100%;display:block"><div id="oliCropFrame" style="position:absolute;border:3px solid #20794b;box-sizing:border-box;pointer-events:none"></div></div><div id="oliCropControls"></div><button class="alt" id="oliRetake">🔄 Retake photo</button></div><button id="oliReadPhoto">Read my photo</button><label for="oliIngredientText">Check or type the complete label below</label><textarea id="oliIngredientText" rows="7" style="width:100%;box-sizing:border-box;font:inherit" placeholder="Ingredients and allergen warnings"></textarea><p>Photo reading can miss words. Compare every line with the package.</p><button id="oliCheckIngredients">Investigate ingredients</button><div id="oliIngredientResult" aria-live="polite"></div><button class="alt" id="oliIngredientHome">Home</button>`;
+  document.querySelector('main').insertBefore(panel, document.querySelector('footer'));
+  let epoch = 0, loading = null, photoURL = null, quality = null, reading = false;
+  const edges = ['Left','Top','Right','Bottom'];
+  const sliders = edges.map(name=>{const l=document.createElement('label'); l.style.display='block'; l.textContent='Trim '+name+' '; const i=document.createElement('input'); i.type='range'; i.min=0;i.max=40;i.value=0;i.style.width='65%'; i.setAttribute('aria-label','Trim '+name); l.append(i); $('oliCropControls').append(l); return i;});
+  function frame(){const [l,t,r,b]=sliders.map(x=>Number(x.value)); Object.assign($('oliCropFrame').style,{left:l+'%',top:t+'%',right:r+'%',bottom:b+'%'});}
+  function resetPhoto(){if(photoURL) URL.revokeObjectURL(photoURL);photoURL=null;$('oliPreview').removeAttribute('src');$('oliPreviewBox').hidden=true;sliders.forEach(x=>x.value=0);frame();quality=null;reading=false;$('oliCheckIngredients').disabled=false;}
+  sliders.forEach(x=>x.oninput=()=>{frame();epoch++;quality=null;reading=false;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;$('oliIngredientText').value='';$('oliIngredientResult').replaceChildren();$('oliOCRStatus').textContent='Crop changed. Read the photo again.';});
+  $('oliGuide').onclick=()=>say('Flatten the package. Use bright light without glare. Keep the camera steady and include every ingredient and warning.');
+  $('oliRetake').onclick=()=> $('oliPhoto').click();
+  async function preparedImage(file){const img=new Image();const url=URL.createObjectURL(file);try{img.src=url;await img.decode();const [l,t,r,b]=sliders.map(x=>Number(x.value)/100);const w=img.naturalWidth*(1-l-r),h=img.naturalHeight*(1-t-b);const scale=Math.min(2,2600/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d');ctx.drawImage(img,img.naturalWidth*l,img.naturalHeight*t,w,h,0,0,c.width,c.height);const data=ctx.getImageData(0,0,c.width,c.height);const a=data.data;const gray=new Uint8Array(c.width*c.height);for(let i=0;i<gray.length;i++)gray[i]=.299*a[i*4]+.587*a[i*4+1]+.114*a[i*4+2];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=y*c.width+x;let v=gray[i];if(x>0&&y>0&&x<c.width-1&&y<c.height-1)v=1.6*v-.15*(gray[i-1]+gray[i+1]+gray[i-c.width]+gray[i+c.width]);v=Math.max(0,Math.min(255,(v-128)*1.35+128));a[i*4]=a[i*4+1]=a[i*4+2]=v;}ctx.putImageData(data,0,0);return c;}finally{URL.revokeObjectURL(url);}}
+
+  const originalShow = show;
+  show = function(id) {
+    epoch++; resetPhoto(); panel.hidden = true;
+    originalShow(id);
+  };
+  function openIngredients() {
+    show('home'); $('home').hidden = true; panel.hidden = false;
+    $('oliPhoto').value = ''; $('oliIngredientText').value = '';
+    $('oliOCRStatus').textContent = ''; $('oliIngredientResult').replaceChildren();
+    $('oliReadPhoto').disabled = false;
+    panel.scrollIntoView({block:'start'});
+  }
+  const homeButton = document.createElement('button');
+  homeButton.textContent = '📸 Scan My Ingredients'; homeButton.onclick = openIngredients;
+  $('home').insertBefore(homeButton, $('home').children[2]);
+  const originalCard = foodCard;
+  foodCard = function(title, msg, color, product) {
+    const card = originalCard(title, msg, color, product);
+    if (/MAYBE|Wait/i.test(title)) button('📸 Scan My Ingredients', openIngredients, card);
+    return card;
+  };
+  $('oliIngredientHome').onclick = () => show('home');
+  function loadOCR() {
+    if (window.Tesseract) return Promise.resolve();
+    if (!loading) loading = new Promise((resolve,reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      script.onload = resolve; script.onerror = () => {script.remove(); reject(Error('OCR unavailable'));};
+      document.head.append(script);
+    }).catch(e => {loading = null; throw e;});
+    return loading;
+  }
+  $('oliPhoto').onchange = () => {epoch++; resetPhoto(); const f=$('oliPhoto').files[0]; if(f){photoURL=URL.createObjectURL(f);$('oliPreview').src=photoURL;$('oliPreviewBox').hidden=false;} $('oliIngredientText').value=''; $('oliIngredientResult').replaceChildren(); $('oliOCRStatus').textContent=''; $('oliReadPhoto').disabled=false;};
+  $('oliReadPhoto').onclick = async () => {
+    const file = $('oliPhoto').files[0];
+    if (!file) { $('oliOCRStatus').textContent = 'Choose a photo first.'; return; }
+    if (file.size > 15000000) { $('oliOCRStatus').textContent = 'Photo too large. Try a smaller photo or type the label.'; return; }
+    const token = ++epoch; let localWorker;
+    reading=true;quality=null;$('oliCheckIngredients').disabled=true;$('oliReadPhoto').disabled = true; $('oliIngredientResult').replaceChildren(); $('oliIngredientText').value='';
+    $('oliOCRStatus').textContent = 'Reading photo… First use may take a minute.';
+    try {
+      await loadOCR(); if(token !== epoch) return;
+      localWorker = await Tesseract.createWorker('eng', 1, {logger:m=>{if(token===epoch && m.status==='recognizing text') $('oliOCRStatus').textContent='Reading photo… '+Math.round(m.progress*100)+'%';}});
+      if(token !== epoch) return;
+      const image=await preparedImage(file); if(token!==epoch)return; await localWorker.setParameters({tessedit_pageseg_mode:'6'}); const result = await localWorker.recognize(image);
+      if(token !== epoch) return;
+      $('oliIngredientText').value = result.data.text || '';
+      quality=Number(result.data.confidence)||0; $('oliOCRStatus').textContent = quality<85?'⚠️ Unclear reading. Retake the photo or have a grown-up type the full label.':'Compare every word with the package. Even a clear reading can miss ingredients.';
+    } catch(e) {if(token===epoch) $('oliOCRStatus').textContent='Photo reading failed. Try again or type the complete label.';}
+    finally {if(localWorker) await localWorker.terminate().catch(()=>{}); if(token===epoch){reading=false;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;}}
+  };
+  $('oliIngredientText').addEventListener('input',()=> $('oliIngredientResult').replaceChildren());
+  $('oliCheckIngredients').onclick = () => {
+    const raw = $('oliIngredientText').value.trim();
+    const text = raw.toLowerCase().replace(/gluten\s*[-–—]?\s*free/g,' ');
+    const clue = text.match(/\b(wheat|barley|rye|triticale|spelt|farro|durum|semolina|einkorn|emmer|malt|gluten|bulgur|couscous|seitan|kamut)\b/i);
+    let title='🟡 MAYBE - More checking needed', msg='No obvious gluten clue was found in the entered text. This does not prove the food is gluten-free. Check the complete package and ask a trusted adult.', color='#fff0c8';
+    if (reading) return;
+    if ($('oliPhoto').files[0] && (quality===null || quality<85)) msg='Photo reading is unreliable or incomplete. Do not eat based on this scan. Retake the photo or ask a trusted adult to verify the complete package.';
+    else if (!raw) msg='No ingredient text was entered. Do not eat until the food is verified.';
+    else if(clue) {title='🔴 STOP - Gluten-related clue'; msg='Oli spotted: '+clue[0]+'. Do not eat until a trusted adult checks whether this is an ingredient, warning or conflicting label.'; color='#fde3e3';}
+    else if(/\boats?\b|shared equipment|shared facility|may contain|processed in|manufactured in/i.test(text)) msg='Oli found oats or a possible cross-contact warning. Wait and ask a trusted adult.';
+    else if(/\b(whet|whaet|whe at|bariey|bar ley|glut en|glutcn|mait)\b/i.test(raw)) msg='Oli found a possible misspelled gluten clue. Wait and ask a trusted adult to check the original label.';
+    else if(/gluten\s*[-–—]?\s*free/i.test(raw)) msg='The entered text includes a gluten-free statement. Verify it on the actual package with a trusted adult. Photo reading is not proof of safety.';
+    const result=$('oliIngredientResult'); result.replaceChildren(); const card=document.createElement('div'); card.className='note'; card.style.background=color;
+    const h=document.createElement('h2'); h.textContent=title; const p=document.createElement('p'); p.textContent=msg; card.append(h,p); button('🔊 Hear Oli',()=>say(title+'. '+msg),card).className='alt'; result.append(card);
+  };
+  document.querySelector('footer').textContent='Made especially for Olivia 💚 · Version 1.7.1';
+})();
+
+
+/* Smart Gluten Guardian — shared label classifier */
+(()=>{
+const red=String.raw`\b(?:vital wheat gluten|wheat(?:berries| berries| flour| bran| germ| protein| gluten)?|barley(?: malt(?: extract| syrup| powder| flour| flavoring| flavouring)?| flour)?|rye(?: flour| berries)?|triticale|spelt|farro|durum|semolina|einkorn|emmer|farina|graham flour|kamut|khorasan|bulgur|couscous|seitan|malt(?: extract| syrup| vinegar| flavoring| flavouring| powder)?|malted (?:milk|barley flour)|gluten)\b`;
+const yellow=String.raw`\b(?:wheat starch|oats?|oat flour|oat bran|brewer['’]?s yeast|brewers yeast|soy sauce|hydroly[sz]ed (?:vegetable|plant) protein|brown rice syrup|seasoning(?: blends?)?|soup bases?|gravy mixes?|imitation crab|processed meats?|meat substitutes?|shared (?:equipment|facility|facilities|fryer|utensils)|may contain|processed in|manufactured in|cross[- ]contact|whet|whaet|whe at|bariey|bar ley|glut en|glutcn|mait)\b`;
+const exceptions=String.raw`\b(?:gluten\s*[-–—]?\s*free|free of gluten|without gluten|no gluten|wheat[- ]free|no wheat|corn gluten(?: meal)?)\b`;
+function scan(raw,trace=false){
+ const pattern=new RegExp('('+exceptions+')|('+yellow+')|('+red+')','gi');
+ let matches=[],m;
+ while((m=pattern.exec(raw))){
+ if(m[1])continue;
+ const prefix=raw.slice(0,m.index);
+ const warning=/(?:may contain|traces of|shared (?:equipment|facility|facilities|fryer|utensils)|processed in|manufactured in|traces of|cross[- ]contact)[^.;\n]*$/i.test(prefix);
+ matches.push({text:m[0],start:m.index,end:pattern.lastIndex,level:trace||m[2]||warning?'yellow':'red'});
+ }return matches;
+}
+function render(parent,raw,allergens='',traces=''){
+ const sources=[['Ingredients',raw],['Allergens',allergens],['Possible traces',traces]];
+ const rows=sources.map(([name,value],i)=>({name,value,marks:scan(value,i===2)}));
+ const all=rows.flatMap(x=>x.marks);
+ const box=document.createElement('div');box.className='guardian';
+ for(const level of ['red','yellow']){
+ const entries=[...new Map(all.filter(x=>x.level===level).map(x=>[x.text.toLowerCase(),x.text])).values()];
+ if(!entries.length)continue;
+ const group=document.createElement('div');group.className='guardian-'+level;
+ const h=document.createElement('h3');h.textContent=level==='red'?'🔴 STOP — DO NOT EAT':'🟡 WAIT — DO NOT EAT YET';group.append(h);
+ const ul=document.createElement('ul');for(const entry of entries){const li=document.createElement('li');li.textContent=entry;ul.append(li);}group.append(ul);box.append(group);
+ }
+ for(const row of rows){if(!row.value)continue;const h=document.createElement('h4');h.textContent=row.name;box.append(h);const p=document.createElement('p');let pos=0;for(const m of row.marks){p.append(document.createTextNode(row.value.slice(pos,m.start)));const span=document.createElement('span');span.className='guardian-mark-'+m.level;span.textContent=m.text;p.append(span);pos=m.end;}p.append(document.createTextNode(row.value.slice(pos)));box.append(p);}
+ parent.append(box);return all;
+}
+function status(marks){return marks.some(x=>x.level==='red')?'red':'yellow';}
+function copy(level){return level==='red'?['🔴 STOP — DO NOT EAT','Gluten-related ingredients detected. Choose another food and ask a grown-up.','#fde3e3']:['🟡 WAIT — DO NOT EAT YET','Ask a grown-up to verify the entire physical package and preparation. No scan can guarantee safety.','#fff0c8'];}
+const oldCard=foodCard;
+foodCard=function(title,msg,color,product){
+ if(!product)return oldCard(title,msg,color,product);
+ const raw=String(product.ingredients_text_en||product.ingredients_text||''),a=(product.allergens_tags||[]).join(', ').replace(/\ben:/g,''),t=(product.traces_tags||[]).join(', ').replace(/\ben:/g,'');
+ const marks=[...scan(raw),...scan(a),...scan(t,true)];
+ const [heading,advice,bg]=copy(status(marks));
+ const card=oldCard(heading,advice,bg,product);
+ render(card,raw,a,t);return card;
+};
+$('oliCheckIngredients').onclick=()=>{
+ if($('oliCheckIngredients').disabled)return;
+ const raw=$('oliIngredientText').value.trim(),marks=scan(raw),[heading,advice,bg]=copy(status(marks));
+ const result=$('oliIngredientResult');result.replaceChildren();const card=document.createElement('div');card.className='note';card.style.background=bg;
+ const h=document.createElement('h2');h.textContent=heading;const p=document.createElement('p');p.textContent=advice+' Photo or typed text may be incomplete. Compare every line with a grown-up.';card.append(h,p);render(card,raw);button('🔊 Hear Oli',()=>say(heading+'. '+p.textContent+' '+marks.map(m=>m.level+': '+m.text).join('. ')),card).className='alt';result.append(card);
+};
+document.querySelector('footer').textContent='Made especially for Olivia 💚 · Smart Gluten Guardian development preview';
+})();
+
+
+/* Illustrated Food Detective Library */
+(()=>{const groups=[["red","Gluten Detective Guide","🔴",[["🌾","Wheat, wheat flour, whole wheat, wheatberries","These contain gluten."],["🌾","Durum, semolina, spelt, farro, einkorn, emmer","These are wheat varieties or products."],["🌾","Farina, graham flour, kamut (khorasan), bulgur","These are wheat products."],["🌾","Wheat bran, wheat germ, vital wheat gluten, seitan","These are wheat-derived gluten clues."],["🌾","Barley, barley flour, barley malt","Barley contains gluten."],["🌾","Malt extract, syrup, flavoring, vinegar, malted milk","Ordinary barley malt products contain gluten."],["🌾","Rye, rye flour, rye berries, triticale","Rye and wheat-rye hybrids contain gluten."],["🍞","Regular wheat bread, bagels, crackers, pretzels","Usually made with wheat; gluten-free alternatives exist."],["🍝","Regular wheat pasta, couscous, noodles","Usually made with wheat; check gluten-free alternatives."],["🍪","Regular wheat cookies, cakes, pastries","Usually contain wheat flour."]]],["yellow","Wait and Verify Guide","🟡",[["🥣","Oats, oat flour, oat bran","Choose gluten-free labeled oats if suitable for your family plan."],["🧫","Brewer’s yeast","May carry gluten from brewing."],["🌾","Wheat starch","Only specially processed versions meeting gluten-free rules may be suitable."],["🥫","Soy sauce, seasoning blends, soup bases, gravy mixes","Check for wheat, barley and other gluten ingredients."],["🥄","Hydrolyzed vegetable or plant protein, brown rice syrup","Check the source and gluten-free evidence with an adult."],["🍱","Imitation crab, processed meats, meat substitutes","Check ingredients and preparation."],["🍟","French fries, chips, shared fryers","Coatings, flavorings and shared oil can introduce gluten."],["🍬","Candy, licorice, cereal, granola, ice cream","Check malt, wheat, oats and added pieces."],["⚠️","May contain, shared equipment or facility","Ask a grown-up about possible cross-contact."]]],["tricky","Tricky Ingredient Guide","🔎",[["🌱","Buckwheat","Not wheat. Plain buckwheat is naturally gluten-free; mixed soba noodles may contain wheat."],["🥄","Maltodextrin and maltose","Not the same as barley malt. Check the full label and wheat disclosure."],["🌽","Corn gluten","Corn protein is not the gluten of concern in celiac disease."],["🥄","Caramel coloring","Generally not a gluten source; check the full product."],["🥄","Dextrin and modified food starch","In U.S. foods check wheat disclosure; verify if the source or label is unclear."],["🍶","Distilled vinegar versus malt vinegar","Plain distilled vinegar is gluten-free; barley malt vinegar is not."],["🏷️","Wheat-free versus gluten-free","Wheat-free does not rule out barley or rye."],["📷","Blurry or incomplete labels","A scanner can miss words; compare every line with a grown-up."]]],["green","Naturally Gluten-Free World","🌱",[["🍎","Apples, bananas, berries, oranges, grapes","Plain fresh fruit is naturally gluten-free."],["🥦","Broccoli, carrots, spinach, peppers, tomatoes","Plain vegetables are naturally gluten-free."],["🍚","Rice, corn, quinoa, millet, sorghum, teff, amaranth","Naturally gluten-free grains; check cross-contact."],["🥔","Potatoes, sweet potatoes, cassava, tapioca, arrowroot","Plain forms are naturally gluten-free."],["🥚","Eggs","Plain eggs are naturally gluten-free."],["🍗","Chicken, turkey, beef, pork","Plain unbreaded, unseasoned meat is naturally gluten-free."],["🐟","Fish and seafood","Plain unbreaded seafood is naturally gluten-free."],["🥛","Milk, plain yogurt, plain cheese","Plain dairy is naturally gluten-free; check additives."],["🫘","Beans, lentils, chickpeas, soy","Plain legumes are naturally gluten-free; check processing."],["🥜","Nuts, seeds, chia, flax, nut flours","Plain forms are naturally gluten-free; check cross-contact."],["🌱","Buckwheat","Naturally gluten-free despite its name."],["💧","Plain water","Naturally gluten-free."]]]];
+const panel=document.createElement('section');panel.id='foodLibrary';panel.hidden=true;document.querySelector('main').insertBefore(panel,document.querySelector('footer'));
+const priorShow=show;show=function(id){panel.hidden=true;priorShow(id)};
+function openLibrary(key){show('home');$('home').hidden=true;panel.hidden=false;panel.replaceChildren();
+const group=groups.find(g=>g[0]===key);const heading=document.createElement('h2');heading.textContent=group[2]+' '+group[1];panel.append(heading);
+const note=document.createElement('p');note.className='note';note.textContent=key==='red'?'STOP: Do not eat ordinary gluten-containing ingredients.':key==='green'?'These foods are naturally gluten-free in plain form, not guaranteed safe as prepared. Check the package and cross-contact with a grown-up.':'WAIT: Do not eat uncertain foods until a grown-up verifies the complete label and preparation.';panel.append(note);
+const search=document.createElement('input');search.type='search';search.placeholder='Find a food or ingredient';search.setAttribute('aria-label','Find a food or ingredient');search.style.width='100%';panel.append(search);
+const cards=document.createElement('div');panel.append(cards);function draw(){cards.replaceChildren();let q=search.value.trim().toLowerCase();for(const [pic,name,desc] of group[3]){if(q&&!(name+' '+desc).toLowerCase().includes(q))continue;const card=document.createElement('article');card.className='lib-card lib-'+key;const art=document.createElement('div');art.className='lib-pic';art.setAttribute('aria-hidden','true');art.textContent=pic;const body=document.createElement('div');const h=document.createElement('h3');h.textContent=name;const p=document.createElement('p');p.textContent=desc;body.append(h,p);button('🔊 Hear Oli',()=>say(name+'. '+desc),body).className='alt';card.append(art,body);cards.append(card);}if(!cards.children.length)cards.textContent='No matches. Try another word.';}search.oninput=draw;draw();
+const nav=document.createElement('div');for(const [k,n,icon] of groups)if(k!==key)button(icon+' '+n,()=>openLibrary(k),nav).className='alt';panel.append(nav);
+const sources=document.createElement('p');sources.textContent='Learn more with a grown-up: ';for(const [name,url] of [['Celiac Disease Foundation — gluten sources','https://celiac.org/what-is-gluten/sources-of-gluten/'],['Naturally gluten-free foods','https://celiac.org/gluten-free-living/gluten-free-foods/'],['FDA gluten-free labeling','https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/questions-and-answers-gluten-free-food-labeling-final-rule']]){const a=document.createElement('a');a.textContent=name;a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a,document.createElement('br'));}panel.append(sources);button('Home',()=>show('home'),panel);panel.scrollIntoView({block:'start'});}
+const menu=document.createElement('div');menu.className='food-library-menu';const h=document.createElement('h2');h.textContent='📚 Food Detective Library';menu.append(h);for(const [key,name,icon] of groups)button(icon+' '+name,()=>openLibrary(key),menu).className='alt';$('home').append(menu);
+})();
+</script></html>
