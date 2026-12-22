@@ -170,7 +170,7 @@ document.querySelector('footer').textContent =
   panel.id = 'ingredientScanner'; panel.hidden = true;
   panel.innerHTML = `<h2>📸 Scan My Ingredients</h2><p>Take a clear photo of the entire ingredient list and allergen warnings. Include every line.</p><label for="oliPhoto">Ingredient label photo</label><input id="oliPhoto" type="file" accept="image/*" capture="environment"><p id="oliOCRStatus" role="status"></p><button class="alt" id="oliGuide">🔊 Hear photo tips</button><div id="oliPreviewBox" hidden><p>Keep all ingredients and warnings inside the selected area. Drag the sliders to trim unrelated edges.</p><div style="position:relative"><img id="oliPreview" alt="Your label photo" style="width:100%;display:block"><div id="oliCropFrame" style="position:absolute;border:3px solid #20794b;box-sizing:border-box;pointer-events:none"></div></div><div id="oliCropControls"></div><button class="alt" id="oliRetake">🔄 Retake photo</button></div><button id="oliReadPhoto">Read my photo</button><label for="oliIngredientText">Check or type the complete label below</label><textarea id="oliIngredientText" rows="7" style="width:100%;box-sizing:border-box;font:inherit" placeholder="Ingredients and allergen warnings"></textarea><p>Photo reading can miss words. Compare every line with the package.</p><label for="oliIngredientBarcode">Package barcode (optional — checks saved lists)</label><input id="oliIngredientBarcode" type="text" inputmode="numeric" maxlength="14" placeholder="Numbers under the barcode"><button id="oliCheckIngredients">Investigate ingredients</button><div id="oliIngredientResult" aria-live="polite"></div><button type="button" class="alt" id="oliIngredientBack">‹ Back</button><button class="alt" id="oliIngredientHome">Home</button>`;
   document.querySelector('main').insertBefore(panel, document.querySelector('footer'));
-  let epoch = 0, loading = null, photoURL = null, quality = null, reading = false;
+  let epoch = 0, loading = null, photoURL = null, quality = null, reading = false, ingredientPhoto = null;
   const edges = ['Left','Top','Right','Bottom'];
   const sliders = edges.map(name=>{const l=document.createElement('label'); l.style.display='block'; l.textContent='Trim '+name+' '; const i=document.createElement('input'); i.type='range'; i.min=0;i.max=40;i.value=0;i.style.width='65%'; i.setAttribute('aria-label','Trim '+name); l.append(i); $('oliCropControls').append(l); return i;});
   function frame(){const [l,t,r,b]=sliders.map(x=>Number(x.value)); Object.assign($('oliCropFrame').style,{left:l+'%',top:t+'%',right:r+'%',bottom:b+'%'});}
@@ -182,16 +182,18 @@ document.querySelector('footer').textContent =
 
   const originalShow = show;
   show = function(id) {
-    epoch++; resetPhoto(); panel.hidden = true;
+    epoch++; resetPhoto(); ingredientPhoto=null; panel.hidden = true;
     originalShow(id);
   };
-  function openIngredients() {
+  function openIngredients(file) {
     show('home'); $('home').hidden = true; panel.hidden = false;
     $('oliPhoto').value = ''; $('oliIngredientText').value = ''; $('oliIngredientBarcode').value='';
     $('oliOCRStatus').textContent = ''; $('oliIngredientResult').replaceChildren();
     $('oliReadPhoto').disabled = false;
+    if(file instanceof Blob) selectIngredientPhoto(file);
     panel.scrollIntoView({block:'start'});
   }
+  window.oliImportIngredientPhoto=openIngredients;
   const homeButton = document.createElement('button');
   homeButton.textContent = '📸 Scan My Ingredients'; homeButton.onclick = openIngredients;
   $('home').insertBefore(homeButton, $('home').children[2]);
@@ -213,9 +215,10 @@ document.querySelector('footer').textContent =
     }).catch(e => {loading = null; throw e;});
     return loading;
   }
-  $('oliPhoto').onchange = () => {epoch++; resetPhoto();$('oliIngredientBarcode').value=''; const f=$('oliPhoto').files[0]; if(f){photoURL=URL.createObjectURL(f);$('oliPreview').src=photoURL;$('oliPreviewBox').hidden=false;} $('oliIngredientText').value=''; $('oliIngredientResult').replaceChildren(); $('oliOCRStatus').textContent=''; $('oliReadPhoto').disabled=false;};
+  function selectIngredientPhoto(f){epoch++; resetPhoto(); ingredientPhoto=f||null;$('oliIngredientBarcode').value=''; if(f){photoURL=URL.createObjectURL(f);$('oliPreview').src=photoURL;$('oliPreviewBox').hidden=false;} $('oliIngredientText').value=''; $('oliIngredientResult').replaceChildren(); $('oliOCRStatus').textContent=''; $('oliReadPhoto').disabled=false;}
+  $('oliPhoto').onchange = () => selectIngredientPhoto($('oliPhoto').files[0]);
   $('oliReadPhoto').onclick = async () => {
-    const file = $('oliPhoto').files[0];
+    const file = ingredientPhoto;
     if (!file) { $('oliOCRStatus').textContent = 'Choose a photo first.'; return; }
     if (file.size > 15000000) { $('oliOCRStatus').textContent = 'Photo too large. Try a smaller photo or type the label.'; return; }
     const token = ++epoch; let localWorker;
@@ -239,7 +242,7 @@ document.querySelector('footer').textContent =
     const clue = text.match(/\b(wheat|barley|rye|triticale|spelt|farro|durum|semolina|einkorn|emmer|malt|gluten|bulgur|couscous|seitan|kamut)\b/i);
     let title='🟡 MAYBE - More checking needed', msg='No obvious gluten clue was found in the entered text. This does not prove the food is gluten-free. Check the complete package and ask a trusted adult.', color='#fff0c8';
     if (reading) return;
-    if ($('oliPhoto').files[0] && (quality===null || quality<85)) msg='Photo reading is unreliable or incomplete. Do not eat based on this scan. Retake the photo or ask a trusted adult to verify the complete package.';
+    if (ingredientPhoto && (quality===null || quality<85)) msg='Photo reading is unreliable or incomplete. Do not eat based on this scan. Retake the photo or ask a trusted adult to verify the complete package.';
     else if (!raw) msg='No ingredient text was entered. Do not eat until the food is verified.';
     else if(clue) {title='🔴 STOP - Gluten-related clue'; msg='Oli spotted: '+clue[0]+'. Do not eat until a trusted adult checks whether this is an ingredient, warning or conflicting label.'; color='#fde3e3';}
     else if(/\boats?\b|shared equipment|shared facility|may contain|processed in|manufactured in/i.test(text)) msg='Oli found oats or a possible cross-contact warning. Wait and ask a trusted adult.';
@@ -429,6 +432,7 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
  if(kind==='scan'){
  const note=document.createElement('p');note.className='note';note.textContent='Always check the complete package with a grown-up. A scan cannot guarantee food safety.';panel.append(note);
  add('📷 Scan a barcode',()=>{show('food');startCamera()});
+ add('🖼️ Import a Photo',()=>window.oliOpenPhotoImport(),true);
  add('⌨️ Type barcode numbers',()=>{show('food');manualFood()},true);
  add('📸 Scan My Ingredients',()=>{const b=Array.from($('home').querySelectorAll('button')).find(x=>x.textContent.includes('Scan My Ingredients'));if(b)b.click();},true);
  add('🕵️ Practice scanner',()=>show('practice'),true);
@@ -442,6 +446,40 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
 })();
 
 
+
+/* Import a photo — pick an existing barcode or ingredient label, no camera required. */
+(()=>{
+ const panel=document.createElement('section');panel.id='photoImport';panel.hidden=true;
+ panel.innerHTML='<h2>🖼️ Import a Photo</h2><label for="oliImportFile">Choose a barcode or ingredient-label photo</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected package photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Read barcode</button><button type="button" class="alt" id="oliImportIngredients">Read ingredients</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
+ document.querySelector('main').insertBefore(panel,document.querySelector('footer'));
+ let file=null,url=null,sequence=0;
+ function clearPhoto(){sequence++;file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;}
+ const previous=show;show=function(id){clearPhoto();panel.hidden=true;previous(id);};
+ window.oliOpenPhotoImport=function(){show('home');$('home').hidden=true;panel.hidden=false;window.scrollTo(0,0);$('oliImportFile').click();};
+ $('oliImportFile').onchange=()=>{
+   sequence++;file=$('oliImportFile').files[0]||null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportBarcode').disabled=false;$('oliImportStatus').textContent='';
+   if(!file)return;
+   if(file.size>15000000){file=null;$('oliImportStatus').textContent='Photo too large. Choose a smaller photo.';return;}
+   url=URL.createObjectURL(file);$('oliImportImage').src=url;$('oliImportPreview').hidden=false;
+ };
+ $('oliImportIngredients').onclick=()=>{if(file)window.oliImportIngredientPhoto(file);};
+ $('oliImportBarcode').onclick=async()=>{
+   if(!file)return;const token=++sequence, selected=file;
+   $('oliImportBarcode').disabled=true;$('oliImportStatus').textContent='Looking for the barcode in your photo…';
+   let scanner=null,reader=null;
+   try{
+     if(!window.Html5Qrcode)throw Error('Barcode reader unavailable');
+     reader=document.createElement('div');reader.id='oliPhotoReader'+token;reader.setAttribute('aria-hidden','true');panel.append(reader);
+     scanner=new Html5Qrcode(reader.id,{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF]});
+     const code=String(await scanner.scanFile(selected,false)).trim();
+     if(token!==sequence||panel.hidden)return;
+     if(!validCode(code))throw Error('Invalid barcode');
+     show('food');manualFood();$('foodCode').value=code;lookupFood();
+   }catch(e){if(token===sequence&&!panel.hidden)$('oliImportStatus').textContent='Could not read a valid barcode. Try a sharper photo, type the numbers, or choose Read ingredients.';}
+   finally{if(scanner)try{scanner.clear();}catch(e){}if(reader)reader.remove();if(token===sequence)$('oliImportBarcode').disabled=false;}
+ };
+ $('oliImportBack').onclick=()=>window.openDashboardChoices('scan');$('oliImportHome').onclick=()=>show('home');
+})();
 
 /* Metallic welcome and scanner-first dashboard — keep original feature logic. */
 (()=>{const welcome=$('welcome'),main=document.querySelector('main'),panel=document.createElement('section');panel.id='metallicMenu';panel.hidden=true;main.insertBefore(panel,document.querySelector('footer'));const previous=show;show=function(id){panel.hidden=true;previous(id);if(id==='home')$('dashGreeting').textContent='Welcome, '+nameValue+'.';};window.enterDashboard=function(){document.body.classList.remove('welcome-active');welcome.hidden=true;show('home');window.scrollTo(0,0);$('scanDashboardButton').focus({preventScroll:true});};window.returnToWelcome=function(){show('home');welcome.hidden=false;document.body.classList.add('welcome-active');window.scrollTo(0,0);welcome.querySelector('.logo-hit').focus({preventScroll:true});};window.openMetallicMenu=function(kind){show('home');$('home').hidden=true;panel.hidden=false;panel.replaceChildren();const h=document.createElement('h2');h.textContent=kind==='play'?'Play':'My Achievements';panel.append(h);if(kind==='play'){button('Confidence Challenge',()=>{show('confidence');confidence()},panel);button('Adventure World',()=>{show('world');world()},panel);}else{button('Trophy Room',()=>{show('trophy');trophies()},panel);button('Oli’s Backpack',()=>{show('bag');bag()},panel);}button('Home',()=>show('home'),panel).className='alt';window.scrollTo(0,0);};document.querySelector('footer').textContent='OliScan Kids 623 · Metallic dashboard beta';})();
