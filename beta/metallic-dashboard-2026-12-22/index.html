@@ -282,6 +282,23 @@ function render(parent,raw,allergens='',traces=''){
  for(const row of rows){if(!row.value)continue;const h=document.createElement('h4');h.textContent=row.name;box.append(h);const p=document.createElement('p');let pos=0;for(const m of row.marks){p.append(document.createTextNode(row.value.slice(pos,m.start)));const span=document.createElement('span');span.className='guardian-mark-'+m.level;span.textContent=m.text;p.append(span);pos=m.end;}p.append(document.createTextNode(row.value.slice(pos)));box.append(p);}
  parent.append(box);return all;
 }
+
+function plainWaterEvidence(p,raw,marks){
+ const normalize=v=>String(v||'').toLowerCase().replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim();
+ const name=normalize(p.product_name), categories=Array.isArray(p.categories_tags)?p.categories_tags.map(normalize):[];
+ const allergens=Array.isArray(p.allergens_tags)?p.allergens_tags:[], traces=Array.isArray(p.traces_tags)?p.traces_tags:[];
+ const excluded=/\b(?:flavou?r(?:ed|ing|ings|s)?|sweeten(?:ed|er|ers)?|juice|protein|malt|vitamin|energy|tonic|coconut|fruit|enhanced|electrolyte|drink mix|sparkling|carbonated|seltzer|soda|lemon|lime|orange|berry|berries|strawberry|peach|cherry|grape|mango|mint|cucumber|watermelon|tea|coffee|infused|essence|sugar|syrup|alcohol)\b/i;
+ if(!name||marks.length||allergens.length||traces.length||excluded.test(name)||categories.some(t=>excluded.test(t)))return 'none';
+ const waterWords=/\b(?:purified(?: drinking)? water|spring water|water spring|distilled water|plain (?:bottled )?water|drinking water|mineral water|bottled water|still water|unflavou?red water)\b/i;
+ const waterCategories=['en:waters','en:spring-waters','en:mineral-waters','en:drinking-waters','en:purified-waters','en:purified-water','en:still-waters','en:distilled-waters','en:bottled-waters'].map(normalize);
+ // A recognized water name (or exact generic water name plus water category) is required.
+ if(!waterWords.test(name)&&!( /^(?:water|h2o)(?: \d+(?:\.\d+)? ?(?:ml|l|oz))?$/.test(name)&&categories.some(x=>waterCategories.includes(x))))return 'none';
+ const text=normalize(raw).replace(/^ingredients?\s*:\s*/,'').replace(/[.;]+$/,'').trim();
+ if(!text)return 'confirm';
+ // Only a single explicit water ingredient is sufficient for automatic green.
+ const single=/^(?:(?:natural|pure|plain|bottled|still|purified|distilled|filtered|spring|mineral|drinking|artesian|reverse osmosis|unflavou?red) )*water(?: \((?:purified|filtered|distilled|spring|drinking)\))?$/i;
+ return single.test(text)?'green':'none';
+}
 function status(marks){return marks.some(x=>x.level==='red')?'red':'yellow';}
 function copy(level){return level==='red'?['🔴 STOP — DO NOT EAT','Gluten-related ingredients detected. Choose another food and ask a grown-up.','#fde3e3']:['🟡 WAIT — DO NOT EAT YET','Ask a grown-up to verify the entire physical package and preparation. No scan can guarantee safety.','#fff0c8'];}
 const oldCard=foodCard;
@@ -289,9 +306,19 @@ foodCard=function(title,msg,color,product){
  if(!product)return oldCard(title,msg,color,product);
  const raw=String(product.ingredients_text_en||product.ingredients_text||''),a=(product.allergens_tags||[]).join(', ').replace(/\ben:/g,''),t=(product.traces_tags||[]).join(', ').replace(/\ben:/g,'');
  const marks=[...scan(raw),...scan(a),...scan(t,true)];
- const [heading,advice,bg]=copy(status(marks));
+ const water=plainWaterEvidence(product,raw,marks);
+ const green=['🟢 YES — Plain water','This record identifies plain water with no added ingredients. Plain water is naturally gluten-free. Check that your actual bottle matches and is unflavored. A scan cannot guarantee safety.','#def5e5'];
+ const [heading,advice,bg]=water==='green'?green:copy(status(marks));
  const card=oldCard(heading,advice,bg,product);
- render(card,raw,a,t);return card;
+ render(card,raw,a,t);
+ if(water==='confirm'){
+  const note=document.createElement('p');note.textContent='This appears to be plain water, but the online record has no ingredient list. Check the actual sealed bottle with a grown-up.';card.append(note);
+  button('Confirm: plain, unflavored water',()=>{
+   const g=oldCard('🟢 YES — Plain water confirmed','You confirmed the actual bottle is plain, unflavored water with no added ingredients or warnings. Plain water is naturally gluten-free. If anything is uncertain, ask a grown-up.','#def5e5',product);
+   render(g,raw,a,t);
+  },card).className='alt';
+ }
+ return card;
 };
 $('oliCheckIngredients').onclick=()=>{
  if($('oliCheckIngredients').disabled)return;
