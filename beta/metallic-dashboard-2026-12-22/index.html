@@ -450,33 +450,52 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
 /* Import a barcode photo — existing image, no camera required. */
 (()=>{
  const panel=document.createElement('section');panel.id='photoImport';panel.hidden=true;
- panel.innerHTML='<h2>🖼️ Import a Barcode Photo</h2><label for="oliImportFile">Choose a clear picture of the entire barcode</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected barcode photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Try reading barcode again</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
+ panel.innerHTML='<h2>🖼️ Import a Barcode Photo</h2><label for="oliImportFile">Choose a clear picture of the entire barcode</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected barcode photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Try reading barcode again</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><div id="oliImportManual" hidden><label for="oliImportDigits">Or type the numbers printed under the barcode</label><input id="oliImportDigits" inputmode="numeric" autocomplete="off" maxlength="14" style="width:100%" placeholder="Barcode numbers"><button type="button" id="oliImportCheck">Check barcode</button></div><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
  document.querySelector('main').insertBefore(panel,document.querySelector('footer'));
  let file=null,url=null,sequence=0;
- function clearPhoto(){sequence++;file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;}
+ function clearPhoto(){sequence++;file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;$('oliImportManual').hidden=true;$('oliImportDigits').value='';}
  const previous=show;show=function(id){clearPhoto();panel.hidden=true;previous(id);};
  window.oliOpenPhotoImport=function(){show('home');$('home').hidden=true;panel.hidden=false;window.scrollTo(0,0);$('oliImportFile').click();};
  $('oliImportFile').onchange=()=>{
-   sequence++;file=$('oliImportFile').files[0]||null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportBarcode').disabled=false;$('oliImportStatus').textContent='';
+   sequence++;file=$('oliImportFile').files[0]||null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportBarcode').disabled=false;$('oliImportStatus').textContent='';$('oliImportManual').hidden=true;$('oliImportDigits').value='';
    if(!file)return;
    if(file.size>15000000){file=null;$('oliImportStatus').textContent='Photo too large. Choose a smaller photo.';return;}
    url=URL.createObjectURL(file);$('oliImportImage').src=url;$('oliImportPreview').hidden=false;
    void $('oliImportBarcode').onclick();
  };
+ function lookupImported(code){show('food');manualFood();$('foodCode').value=code;lookupFood();}
+ $('oliImportCheck').onclick=()=>{const code=$('oliImportDigits').value.trim();if(!validCode(code)){$('oliImportStatus').textContent='Check all the numbers on your package and try again.';return;}lookupImported(code);};
+ async function imageForScan(selected){const url=URL.createObjectURL(selected);try{const img=new Image();img.src=url;await img.decode();return img;}finally{URL.revokeObjectURL(url);}}
+ async function scanVariant(img,rotation,contrast,crop){
+   const sw=img.naturalWidth,sh=img.naturalHeight;
+   const inset=crop?0.12:0, sx=Math.round(sw*inset),sy=Math.round(sh*inset),w=sw-2*sx,h=sh-2*sy;
+   const scale=Math.min(3,1800/Math.max(w,h)),pw=Math.max(1,Math.round(w*scale)),ph=Math.max(1,Math.round(h*scale));
+   const canvas=document.createElement('canvas');canvas.width=rotation%180===0?pw:ph;canvas.height=rotation%180===0?ph:pw;
+   const ctx=canvas.getContext('2d',{willReadFrequently:contrast});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(img,sx,sy,w,h,-pw/2,-ph/2,pw,ph);
+   if(contrast){const data=ctx.getImageData(0,0,canvas.width,canvas.height),a=data.data;for(let i=0;i<a.length;i+=4){const g=Math.max(0,Math.min(255,(a[i]*.299+a[i+1]*.587+a[i+2]*.114-128)*1.65+128));a[i]=a[i+1]=a[i+2]=g;}ctx.putImageData(data,0,0);}
+   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],'barcode.png',{type:'image/png'})):reject(Error('Image conversion failed')),'image/png'));
+ }
  $('oliImportBarcode').onclick=async()=>{
-   if(!file)return;const token=++sequence, selected=file;
-   $('oliImportBarcode').disabled=true;$('oliImportStatus').textContent='Looking for the barcode in your photo…';
-   let scanner=null,reader=null;
+   if(!file)return;const token=++sequence,selected=file;
+   $('oliImportBarcode').disabled=true;$('oliImportManual').hidden=true;$('oliImportStatus').textContent='Looking for the barcode in your photo…';
+   let scanner=null,reader=null;const active=()=>token===sequence&&!panel.hidden;
    try{
      if(!window.Html5Qrcode)throw Error('Barcode reader unavailable');
-     reader=document.createElement('div');reader.id='oliPhotoReader'+token;reader.setAttribute('aria-hidden','true');panel.append(reader);
-     scanner=new Html5Qrcode(reader.id,{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF]});
-     const code=String(await scanner.scanFile(selected,false)).trim();
-     if(token!==sequence||panel.hidden)return;
-     if(!validCode(code))throw Error('Invalid barcode');
-     show('food');manualFood();$('foodCode').value=code;lookupFood();
-   }catch(e){if(token===sequence&&!panel.hidden)$('oliImportStatus').textContent='Could not read a valid barcode. Choose a sharper photo of the whole barcode or go Back to type the barcode numbers.';}
-   finally{if(scanner)try{scanner.clear();}catch(e){}if(reader)reader.remove();if(token===sequence)$('oliImportBarcode').disabled=false;}
+     reader=document.createElement('div');reader.id='oliPhotoReader'+token;reader.setAttribute('aria-hidden','true');
+     // A wide off-screen target prevents the library shrinking small barcode bars to phone-width.
+     reader.style.cssText='position:fixed;left:-20000px;top:0;width:1400px;height:1400px;pointer-events:none;overflow:hidden;';panel.append(reader);
+     scanner=new Html5Qrcode(reader.id,{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF],useBarCodeDetectorIfSupported:true});
+     const attempt=async f=>{try{const code=String(await scanner.scanFile(f,false)).trim();return validCode(code)?code:'';}catch(e){return '';}};
+     let code=await attempt(selected);if(!active())return;
+     if(!code){const img=await imageForScan(selected);if(!active())return;
+       const variants=[[90,false,false],[270,false,false],[0,false,false],[180,false,false],[90,true,false],[270,true,false],[0,true,false],[180,true,false],[90,true,true],[270,true,true],[0,true,true]];
+       for(let i=0;i<variants.length;i++){if(!active())return;$('oliImportStatus').textContent='Trying rotation and contrast… ('+(i+1)+'/'+variants.length+')';try{const candidate=await scanVariant(img,...variants[i]);if(!active())return;code=await attempt(candidate);}catch(e){}if(!active())return;if(code)break;}
+     }
+     if(!active())return;if(!code)throw Error('No readable barcode');
+     // Confirm all decoded numbers before using an imported image for a food decision.
+     $('oliImportDigits').value=code;$('oliImportManual').hidden=false;$('oliImportStatus').textContent='Barcode found! Compare these numbers with the picture, then tap Check barcode.';
+   }catch(e){if(active()){$('oliImportStatus').textContent='Could not read a valid barcode. Try a sharper close-up, or enter the printed numbers below.';$('oliImportManual').hidden=false;}}
+   finally{if(scanner)try{scanner.clear();}catch(e){}if(reader)reader.remove();if(active())$('oliImportBarcode').disabled=false;}
  };
  $('oliImportBack').onclick=()=>window.openDashboardChoices('scan');$('oliImportHome').onclick=()=>show('home');
 })();
