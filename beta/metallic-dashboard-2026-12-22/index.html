@@ -432,7 +432,7 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
  if(kind==='scan'){
  const note=document.createElement('p');note.className='note';note.textContent='Always check the complete package with a grown-up. A scan cannot guarantee food safety.';panel.append(note);
  add('📷 Scan a barcode',()=>{show('food');startCamera()});
- add('🖼️ Import a Photo',()=>window.oliOpenPhotoImport(),true);
+ add('🖼️ Import a Barcode Photo',()=>window.oliOpenPhotoImport(),true);
  add('⌨️ Type barcode numbers',()=>{show('food');manualFood()},true);
  add('📸 Scan My Ingredients',()=>{const b=Array.from($('home').querySelectorAll('button')).find(x=>x.textContent.includes('Scan My Ingredients'));if(b)b.click();},true);
  add('🕵️ Practice scanner',()=>show('practice'),true);
@@ -447,10 +447,10 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
 
 
 
-/* Import a photo — pick an existing barcode or ingredient label, no camera required. */
+/* Import a barcode photo — existing image, no camera required. */
 (()=>{
  const panel=document.createElement('section');panel.id='photoImport';panel.hidden=true;
- panel.innerHTML='<h2>🖼️ Import a Photo</h2><label for="oliImportFile">Choose a barcode or ingredient-label photo</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected package photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Read barcode</button><button type="button" class="alt" id="oliImportIngredients">Read ingredients</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
+ panel.innerHTML='<h2>🖼️ Import a Barcode Photo</h2><label for="oliImportFile">Choose a clear picture of the entire barcode</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected barcode photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Try reading barcode again</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
  document.querySelector('main').insertBefore(panel,document.querySelector('footer'));
  let file=null,url=null,sequence=0;
  function clearPhoto(){sequence++;file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;}
@@ -461,8 +461,8 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
    if(!file)return;
    if(file.size>15000000){file=null;$('oliImportStatus').textContent='Photo too large. Choose a smaller photo.';return;}
    url=URL.createObjectURL(file);$('oliImportImage').src=url;$('oliImportPreview').hidden=false;
+   void $('oliImportBarcode').onclick();
  };
- $('oliImportIngredients').onclick=()=>{if(file)window.oliImportIngredientPhoto(file);};
  $('oliImportBarcode').onclick=async()=>{
    if(!file)return;const token=++sequence, selected=file;
    $('oliImportBarcode').disabled=true;$('oliImportStatus').textContent='Looking for the barcode in your photo…';
@@ -475,7 +475,7 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
      if(token!==sequence||panel.hidden)return;
      if(!validCode(code))throw Error('Invalid barcode');
      show('food');manualFood();$('foodCode').value=code;lookupFood();
-   }catch(e){if(token===sequence&&!panel.hidden)$('oliImportStatus').textContent='Could not read a valid barcode. Try a sharper photo, type the numbers, or choose Read ingredients.';}
+   }catch(e){if(token===sequence&&!panel.hidden)$('oliImportStatus').textContent='Could not read a valid barcode. Choose a sharper photo of the whole barcode or go Back to type the barcode numbers.';}
    finally{if(scanner)try{scanner.clear();}catch(e){}if(reader)reader.remove();if(token===sequence)$('oliImportBarcode').disabled=false;}
  };
  $('oliImportBack').onclick=()=>window.openDashboardChoices('scan');$('oliImportHome').onclick=()=>show('home');
