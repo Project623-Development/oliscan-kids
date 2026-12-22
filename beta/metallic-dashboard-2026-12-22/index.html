@@ -174,8 +174,8 @@ document.querySelector('footer').textContent =
   const edges = ['Left','Top','Right','Bottom'];
   const sliders = edges.map(name=>{const l=document.createElement('label'); l.style.display='block'; l.textContent='Trim '+name+' '; const i=document.createElement('input'); i.type='range'; i.min=0;i.max=40;i.value=0;i.style.width='65%'; i.setAttribute('aria-label','Trim '+name); l.append(i); $('oliCropControls').append(l); return i;});
   function frame(){const [l,t,r,b]=sliders.map(x=>Number(x.value)); Object.assign($('oliCropFrame').style,{left:l+'%',top:t+'%',right:r+'%',bottom:b+'%'});}
-  function resetPhoto(){if(photoURL) URL.revokeObjectURL(photoURL);photoURL=null;$('oliPreview').removeAttribute('src');$('oliPreviewBox').hidden=true;sliders.forEach(x=>x.value=0);frame();quality=null;reading=false;$('oliCheckIngredients').disabled=false;}
-  sliders.forEach(x=>x.oninput=()=>{frame();epoch++;quality=null;reading=false;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;$('oliIngredientText').value='';$('oliIngredientResult').replaceChildren();$('oliOCRStatus').textContent='Crop changed. Read the photo again.';});
+  function resetPhoto(){if(photoURL) URL.revokeObjectURL(photoURL);photoURL=null;$('oliPreview').removeAttribute('src');$('oliPreviewBox').hidden=true;sliders.forEach(x=>x.value=0);frame();quality=null;reading=false;delete $('oliIngredientResult').dataset.photoQuality;$('oliCheckIngredients').disabled=false;}
+  sliders.forEach(x=>x.oninput=()=>{frame();epoch++;quality=null;reading=false;delete $('oliIngredientResult').dataset.photoQuality;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;$('oliIngredientText').value='';$('oliIngredientResult').replaceChildren();$('oliOCRStatus').textContent='Crop changed. Read the photo again.';});
   $('oliGuide').onclick=()=>say('Flatten the package. Use bright light without glare. Keep the camera steady and include every ingredient and warning.');
   $('oliTakeIngredientPhoto').onclick=$('oliRetake').onclick=()=>{$('oliPhoto').value='';$('oliPhoto').click();};
   $('oliChooseIngredientPhoto').onclick=()=>{$('oliIngredientImportFile').value='';$('oliIngredientImportFile').click();};
@@ -223,8 +223,8 @@ document.querySelector('footer').textContent =
     const file = ingredientPhoto;
     if (!file) { $('oliOCRStatus').textContent = 'Choose a photo first.'; return; }
     if (file.size > 15000000) { $('oliOCRStatus').textContent = 'Photo too large. Try a smaller photo or type the label.'; return; }
-    const token = ++epoch; let localWorker;
-    reading=true;quality=null;$('oliCheckIngredients').disabled=true;$('oliReadPhoto').disabled = true; $('oliIngredientResult').replaceChildren(); $('oliIngredientText').value='';
+    const token = ++epoch; let localWorker, completed=false;
+    reading=true;quality=null;delete $('oliIngredientResult').dataset.photoQuality;$('oliCheckIngredients').disabled=true;$('oliReadPhoto').disabled = true; $('oliIngredientResult').replaceChildren(); $('oliIngredientText').value='';
     $('oliOCRStatus').textContent = 'Reading photo… First use may take a minute.';
     try {
       await loadOCR(); if(token !== epoch) return;
@@ -233,9 +233,9 @@ document.querySelector('footer').textContent =
       const image=await preparedImage(file); if(token!==epoch)return; await localWorker.setParameters({tessedit_pageseg_mode:'6'}); const result = await localWorker.recognize(image);
       if(token !== epoch) return;
       $('oliIngredientText').value = result.data.text || '';
-      quality=Number(result.data.confidence)||0; $('oliOCRStatus').textContent = quality<85?'⚠️ Unclear reading. Retake the photo or have a grown-up type the full label.':'Compare every word with the package. Even a clear reading can miss ingredients.';
+      quality=Number(result.data.confidence)||0; $('oliIngredientResult').dataset.photoQuality=String(quality); completed=true; $('oliOCRStatus').textContent = quality<85?'⚠️ Unclear reading. Retake the photo or have a grown-up type the full label.':'Compare every word with the package. Even a clear reading can miss ingredients.';
     } catch(e) {if(token===epoch) $('oliOCRStatus').textContent='Photo reading failed. Try again or type the complete label.';}
-    finally {if(localWorker) await localWorker.terminate().catch(()=>{}); if(token===epoch){reading=false;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;}}
+    finally {if(localWorker) await localWorker.terminate().catch(()=>{}); if(token===epoch){reading=false;$('oliReadPhoto').disabled=false;$('oliCheckIngredients').disabled=false;if(completed){$('oliCheckIngredients').click();$('oliIngredientResult').scrollIntoView({block:'start'});}}}
   };
   $('oliIngredientText').addEventListener('input',()=> $('oliIngredientResult').replaceChildren());
   $('oliCheckIngredients').onclick = () => {
@@ -331,7 +331,7 @@ $('oliCheckIngredients').onclick=()=>{
  const raw=$('oliIngredientText').value.trim(),marks=scan(raw),code=$('oliIngredientBarcode').value.trim();const match=validCode(code)?window.oliListMatch(code):null;
  const [heading,advice,bg]=match?.avoid.length?['🔴 STOP — Saved in What to Avoid','This product is on your family’s avoid list. Ask a grown-up.','#fde3e3']:copy(status(marks));
  const result=$('oliIngredientResult');result.replaceChildren();const card=document.createElement('div');card.className='note';card.style.background=bg;
- const h=document.createElement('h2');h.textContent=heading;const p=document.createElement('p');p.textContent=advice+' Photo or typed text may be incomplete. Compare every line with a grown-up.';card.append(h,p);render(card,raw);button('🔊 Hear Oli',()=>say(heading+'. '+p.textContent+' '+marks.map(m=>m.level+': '+m.text).join('. ')),card).className='alt';result.append(card);
+ const h=document.createElement('h2');h.textContent=heading;const p=document.createElement('p');p.textContent=advice+' '+(!raw?'No ingredient text was detected. Retake the photo or type the full label. ':$('oliIngredientResult').dataset.photoQuality!==undefined&&Number($('oliIngredientResult').dataset.photoQuality)<85?'The photo reading was unclear. Retake it or have a grown-up check the complete label. ':'')+'Photo or typed text may be incomplete. Compare every line with a grown-up.';card.append(h,p);render(card,raw);button('🔊 Hear Oli',()=>say(heading+'. '+p.textContent+' '+marks.map(m=>m.level+': '+m.text).join('. ')),card).className='alt';result.append(card);
  if(match)window.oliListNotice(card,match);
  else {const note=document.createElement('p');note.textContent=code?'Barcode is invalid — saved lists not checked.':'Ingredient text alone cannot identify the exact product. Enter the package barcode or use the barcode scanner to check your lists.';card.append(note);}
 };
