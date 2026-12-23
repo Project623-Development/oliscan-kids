@@ -10,30 +10,28 @@ function leaveFood(){lookupSeq++;stopCamera();}
 function manualFood(){lookupSeq++;stopCamera();$('foodResult').replaceChildren();$('scanAgain').hidden=true;$('manualPanel').hidden=false;$('manualToggle').hidden=true;$('retryCamera').hidden=false;$('cameraStatus').textContent='Type the numbers under the barcode.';$('foodCode').focus()}
 function startCamera(){unlockAudio();if(cameraWanted)return;cameraWanted=true;let epoch=++scanEpoch;lookupSeq++;$('foodResult').replaceChildren();$('foodCode').value='';$('manualPanel').hidden=true;$('manualToggle').hidden=false;$('retryCamera').hidden=true;$('scanAgain').hidden=true;$('scanHint').hidden=false;$('cameraStatus').textContent='Opening camera…';cameraQueue=cameraQueue.catch(()=>{}).then(async()=>{if(!cameraWanted||epoch!==scanEpoch||$('food').hidden)return;try{if(!window.Html5Qrcode)throw Error('Scanner library unavailable');camera=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.ITF],useBarCodeDetectorIfSupported:true});await camera.start({facingMode:'environment'},{fps:18,disableFlip:false},code=>{if(!cameraWanted||epoch!==scanEpoch||$('food').hidden||!validCode(code))return;cameraWanted=false;beep();$('foodCode').value=code;lookupFood()},()=>{});if(cameraWanted&&epoch===scanEpoch)$('cameraStatus').textContent='🔍 Looking for your barcode…'}catch(e){if(epoch!==scanEpoch)return;cameraWanted=false;if(camera){try{await camera.stop()}catch(e){}try{camera.clear()}catch(e){}camera=null}$('retryCamera').hidden=false;$('cameraStatus').textContent='Camera unavailable. Try again or type the barcode.'}})}
 function validCode(c){if(!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(c))return false;let sum=0;for(let i=c.length-2,j=0;i>=0;i--,j++)sum+=Number(c[i])*(j%2===0?3:1);return (10-sum%10)%10===Number(c.at(-1))}
-function foodCard(title,msg,color,product){let r=$('foodResult');r.replaceChildren();let d=document.createElement('div');d.className='note';d.style.background=color;let h=document.createElement('h2');h.textContent=title;d.append(h);if(product){let n=document.createElement('h3');n.textContent=product.product_name||'Unknown product';d.append(n);if(/^https:\/\/images\.openfoodfacts\.org\//.test(product.image_front_small_url||'')){let im=document.createElement('img');im.src=product.image_front_small_url;im.alt='Database package photo';im.style='max-width:100%;max-height:160px;object-fit:contain';d.append(im)}}let p=document.createElement('p');p.textContent=msg;d.append(p);button('🔊 Hear Oli',()=>say(title+'. '+msg),d).className='alt';r.append(d);return d}
+function foodCard(title,msg,color,product,target=$('foodResult')){let r=target;r.replaceChildren();let d=document.createElement('div');d.className='note';d.style.background=color;let h=document.createElement('h2');h.textContent=title;d.append(h);if(product){let n=document.createElement('h3');n.textContent=product.product_name||'Unknown product';d.append(n);if(/^https:\/\/images\.openfoodfacts\.org\//.test(product.image_front_small_url||'')){let im=document.createElement('img');im.src=product.image_front_small_url;im.alt='Database package photo';im.style='max-width:100%;max-height:160px;object-fit:contain';d.append(im)}}let p=document.createElement('p');p.textContent=msg;d.append(p);button('🔊 Hear Oli',()=>say(title+'. '+msg),d).className='alt';r.append(d);return d}
 function isPlainWaterCandidate(p,ing){let name=(p.product_name||'').toLowerCase().replace(/[-–—]/g,' ').trim();let excluded=/\b(flavou?red|flavou?ring|sweetened|juice|protein|malt|vitamin|energy|tonic|coconut|fruit|enhanced|electrolyte|drink mix|sparkling|carbonated)\b/i;if(excluded.test(name))return false;let named=/\b(?:purified(?: drinking)? water|spring water|water spring|distilled water|plain (?:bottled )?water|drinking water|mineral water|bottled water)\b/i.test(name);let categorized=(p.categories_tags||[]).some(t=>['en:waters','en:spring-waters','en:mineral-waters','en:drinking-waters','en:purified-waters','en:purified-water','en:still-waters','en:distilled-waters','en:bottled-waters'].includes(t));return (named||(categorized&&/\bwater\b/i.test(name)))&&!excluded.test(ing||'')}
 async function lookupFood(){let seq=++lookupSeq;stopCamera();$('scanHint').hidden=true;$('retryCamera').hidden=true;$('scanAgain').hidden=false;$('cameraStatus').textContent='';let c=$('foodCode').value.trim();if(!validCode(c)){foodCard('🟡 Check the barcode','Type all the barcode numbers from the package. If the code is short or unclear, wait and get help.','#fff0c8');return}foodCard('Looking for your food…','Barcode received! Finding product information.','#fff0c8');try{let res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=code,product_name,brands,image_front_small_url,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,labels_tags,categories_tags',{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!res.ok)throw Error('lookup');let data=await res.json();if(seq!==lookupSeq)return;let p=data.product;if(data.status!==1||!p||String(p.code||'').replace(/^0+/,'')!==c.replace(/^0+/, '')||!p.product_name){foodCard('🟡 Wait! Food not found','Do not eat it yet. Check the package or get help.','#fff0c8');return}let ing=p.ingredients_text_en||p.ingredients_text||'', tags=(p.allergens_tags||[]).join(' '), traces=(p.traces_tags||[]).join(' '), label=(p.labels_tags||[]).includes('en:gluten-free');let clue=/\b(wheat|barley|rye|triticale|spelt|farro|durum|semolina|einkorn|emmer|malt|gluten)\b/i;let found=(ing.replace(/\bgluten[- ]free\b/gi,'')+' '+tags).match(clue);let d;let water=isPlainWaterCandidate(p,ing);if(found){d=foodCard('🔴 Choose another food','Oli found a gluten-related clue: '+found[0]+'. Choose another food for now.','#fde3e3',p)}else{d=foodCard('🟡 Wait! Check your food',label?'Oli found a gluten-free label in the database. Can you find it on your own package?':water?'Plain water is naturally gluten-free. Check that your bottle contains only plain water.':'Oli needs more clues. Look for a gluten-free label on your package.','#fff0c8',p);let warning=clue.test(traces)||/\b(oats?)\b/i.test(ing);if(warning){let n=document.createElement('p');n.textContent='Extra checking needed: possible gluten cross-contact or oats. Follow your family’s food safety plan and get help.';d.append(n)}else{let verify=document.createElement('div');d.append(verify);let active=()=>seq===lookupSeq&&d.isConnected&&$('foodResult').contains(d)&&!$('food').hidden;function question(step){if(!active())return;verify.replaceChildren();let q=document.createElement('p');q.textContent=step===1?'Clue 1 of 2: Does your actual package match the food Oli found? Check the name and picture if available.':water?'Clue 2 of 2: Is it sealed plain water with no added ingredients (check the ingredient list if present)?':'Clue 2 of 2: Does your actual package clearly say gluten-free?';verify.append(q);button('🔊 Hear this question',()=>say(q.textContent),verify).className='alt';button(step===1?'Yes, my package matches':water?'Yes, it is plain water':'Yes, I see gluten-free on my package',()=>{if(!active()||!q.isConnected)return;if(step===1){question(2);return}let g=foodCard(water?'🟢 Plain water clue confirmed':'🟢 Gluten-free label found!', 'Great detective work! You checked your package. Follow your family’s food safety plan. If anything is different or uncertain, wait and get help.','#def5e5',p);let n=document.createElement('small');n.textContent='Package clues confirmed by you, not independently verified by Oli. A scan cannot guarantee safety.';g.append(n)},verify);button('No / Not sure',()=>{if(!active()||!q.isConnected)return;verify.replaceChildren();let n=document.createElement('p');n.textContent='Good detective decision! Do not eat it yet. Ask a grown-up for help or scan another food.';verify.append(n);button('🔊 Hear this advice',()=>say(n.textContent),verify).className='alt'},verify).className='alt'}question(1)}}let details=document.createElement('details');let summary=document.createElement('summary');summary.textContent='Ingredient information for grown-ups';details.append(summary);let text=document.createElement('p');text.textContent=ing||'No ingredients available.';details.append(text);d.append(details);let source=document.createElement('small');source.textContent='Source: Open Food Facts. Database information may be wrong. Never use this result alone to decide a food is safe.';d.append(source)}catch(e){if(seq===lookupSeq)foodCard('🟡 Wait! Could not check','Check your internet connection or ask for help. Do not eat an unverified food.','#fff0c8')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCamera();if(!$('food').hidden){$('retryCamera').hidden=false;$('cameraStatus').textContent='Camera paused. Tap Try camera again to resume.'}}});
 window.addEventListener('pagehide',()=>{leaveFood()});
 // OliScan Kids v1.6.0 Smart Food Detective
-lookupFood = async function () {
+lookupFood = async function (options={}) {
   const seq = ++lookupSeq;
   stopCamera();
-  $('scanHint').hidden = true;
-  $('retryCamera').hidden = true;
-  $('scanAgain').hidden = false;
-  $('cameraStatus').textContent = '';
-
-  const c = $('foodCode').value.trim();
+  const target=options.target||$('foodResult');
+  const drawCard=(title,msg,color,product)=>foodCard(title,msg,color,product,target);
+  if(!options.target){$('scanHint').hidden=true;$('retryCamera').hidden=true;$('scanAgain').hidden=false;$('cameraStatus').textContent='';}
+  const c = String(options.code??$('foodCode').value).trim();
 
   if (!validCode(c)) {
-    foodCard('🟡 MAYBE - Invalid barcode',
+    drawCard('🟡 MAYBE - Invalid barcode',
       'Check the barcode numbers and try again.',
       '#fff0c8');
     return;
   }
 
-  foodCard('🔎 Investigating...',
+  drawCard('🔎 Investigating...',
     'Oli is searching the online food database.',
     '#fff0c8');
 
@@ -59,7 +57,7 @@ lookupFood = async function () {
     if (data.status !== 1 || !p || !p.product_name ||
         String(p.code || '').replace(/^0+/, '') !==
         c.replace(/^0+/, '')) {
-      const match=window.oliListMatch(c);const card=foodCard(match.avoid.length?'🔴 STOP — Saved in What to Avoid':'🟡 MAYBE - Product not found',
+      const match=window.oliListMatch(c);const card=drawCard(match.avoid.length?'🔴 STOP — Saved in What to Avoid':'🟡 MAYBE - Product not found',
         'Online product not found. Do not eat it yet. Check with a trusted adult.',
         match.avoid.length?'#fde3e3':'#fff0c8');window.oliListNotice(card,match);
       return;
@@ -90,33 +88,33 @@ lookupFood = async function () {
     let d;
 
     if (found && gf) {
-      d = foodCard(
+      d = drawCard(
         '🟡 MAYBE - Conflicting information',
         'The database lists gluten-free but also contains a gluten-related clue. Wait and ask a trusted adult.',
         '#fff0c8', p);
     } else if (found) {
-      d = foodCard(
+      d = drawCard(
         '🔴 NO - Gluten clue detected',
         'Oli found ' + found[0] +
         ' in the online information. Choose another food.',
         '#fde3e3', p);
     } else if (risk || oats) {
-      d = foodCard(
+      d = drawCard(
         '🟡 MAYBE - Extra checking needed',
         'Possible cross-contact or oats. Follow your family food safety plan and ask a trusted adult.',
         '#fff0c8', p);
     } else if (gf && ing.trim()) {
-      d = foodCard(
+      d = drawCard(
         '🟢 YES - Gluten-free evidence found',
         'The online database lists this product as gluten-free. Check that your package matches and still says gluten-free. This is not a safety guarantee.',
         '#def5e5', p);
     } else if (water) {
-      d = foodCard(
+      d = drawCard(
         '🟡 MAYBE - Plain water candidate',
         'Plain water is naturally gluten-free. Check that this is sealed plain water with no added ingredients.',
         '#fff0c8', p);
     } else {
-      d = foodCard(
+      d = drawCard(
         '🟡 MAYBE - Not enough evidence',
         'Oli could not confirm gluten-free status online. Wait before eating and ask a trusted adult.',
         '#fff0c8', p);
@@ -152,7 +150,7 @@ lookupFood = async function () {
 
   } catch (e) {
     if (seq === lookupSeq) {
-      const match=window.oliListMatch(c);const card=foodCard(
+      const match=window.oliListMatch(c);const card=drawCard(
         match.avoid.length?'🔴 STOP — Saved in What to Avoid':'🟡 MAYBE - Online search unavailable',
         'Oli could not check this food online. Wait before eating and ask a trusted adult.',
         match.avoid.length?'#fde3e3':'#fff0c8');window.oliListNotice(card,match);
@@ -199,8 +197,8 @@ document.querySelector('footer').textContent =
   homeButton.textContent = '📸 Scan My Ingredients'; homeButton.onclick = openIngredients;
   $('home').insertBefore(homeButton, $('home').children[2]);
   const originalCard = foodCard;
-  foodCard = function(title, msg, color, product) {
-    const card = originalCard(title, msg, color, product);
+  foodCard = function(title, msg, color, product,target) {
+    const card = originalCard(title, msg, color, product,target);
     if (/MAYBE|Wait/i.test(title)) button('📸 Scan My Ingredients', openIngredients, card);
     return card;
   };
@@ -307,20 +305,20 @@ function plainWaterEvidence(p,raw,marks){
 function status(marks){return marks.some(x=>x.level==='red')?'red':'yellow';}
 function copy(level){return level==='red'?['🔴 STOP — DO NOT EAT','Gluten-related ingredients detected. Choose another food and ask a grown-up.','#fde3e3']:['🟡 WAIT — DO NOT EAT YET','Ask a grown-up to verify the entire physical package and preparation. No scan can guarantee safety.','#fff0c8'];}
 const oldCard=foodCard;
-foodCard=function(title,msg,color,product){
- if(!product)return oldCard(title,msg,color,product);
+foodCard=function(title,msg,color,product,target){
+ if(!product)return oldCard(title,msg,color,product,target);
  const raw=String(product.ingredients_text_en||product.ingredients_text||''),a=(product.allergens_tags||[]).join(', ').replace(/\ben:/g,''),t=(product.traces_tags||[]).join(', ').replace(/\ben:/g,'');
  const marks=[...scan(raw),...scan(a),...scan(t,true)];
  const water=plainWaterEvidence(product,raw,marks);
  const green=['🟢 YES — Plain water','This record identifies plain water with no added ingredients. Plain water is naturally gluten-free. Check that your actual bottle matches and is unflavored. A scan cannot guarantee safety.','#def5e5'];
  const match=window.oliListMatch(product.code,product);
  const [heading,advice,bg]=match.avoid.length?['🔴 STOP — Saved in What to Avoid','This product is on your family’s avoid list. Ask a grown-up. Ingredient findings are shown below.','#fde3e3']:water==='green'?green:copy(status(marks));
- const card=oldCard(heading,advice,bg,product);
+ const card=oldCard(heading,advice,bg,product,target);
  render(card,raw,a,t);window.oliListNotice(card,match);
  if(water==='confirm'&&!match.avoid.length&&match.ok){
   const note=document.createElement('p');note.textContent='This appears to be plain water, but the online record has no ingredient list. Check the actual sealed bottle with a grown-up.';card.append(note);
   button('Confirm: plain, unflavored water',()=>{
-   const g=oldCard('🟢 YES — Plain water confirmed','You confirmed the actual bottle is plain, unflavored water with no added ingredients or warnings. Plain water is naturally gluten-free. If anything is uncertain, ask a grown-up.','#def5e5',product);
+   const g=oldCard('🟢 YES — Plain water confirmed','You confirmed the actual bottle is plain, unflavored water with no added ingredients or warnings. Plain water is naturally gluten-free. If anything is uncertain, ask a grown-up.','#def5e5',product,target);
    render(g,raw,a,t);window.oliListNotice(g,window.oliListMatch(product.code,product));
   },card).className='alt';
  }
@@ -452,20 +450,22 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
 /* Import a barcode photo — existing image, no camera required. */
 (()=>{
  const panel=document.createElement('section');panel.id='photoImport';panel.hidden=true;
- panel.innerHTML='<h2>🖼️ Import a Barcode Photo</h2><label for="oliImportFile">Choose a clear picture of the entire barcode</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected barcode photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Try reading barcode again</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><div id="oliImportManual" hidden><label for="oliImportDigits">Or type the numbers printed under the barcode</label><input id="oliImportDigits" inputmode="numeric" autocomplete="off" maxlength="14" style="width:100%" placeholder="Barcode numbers"><button type="button" id="oliImportCheck">Check My Food</button></div><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
+ panel.innerHTML='<h2>🖼️ Import a Barcode Photo</h2><label for="oliImportFile">Choose a clear picture of the entire barcode</label><input type="file" id="oliImportFile" accept="image/*"><div id="oliImportPreview" hidden><img id="oliImportImage" alt="Selected barcode photo" style="display:block;max-width:100%;max-height:250px;object-fit:contain;margin:12px auto"><button type="button" id="oliImportBarcode">Try reading barcode again</button></div><p id="oliImportStatus" role="status" aria-live="polite"></p><div id="oliImportManual" hidden><label for="oliImportDigits">Or type the numbers printed under the barcode</label><input id="oliImportDigits" inputmode="numeric" autocomplete="off" maxlength="14" style="width:100%" placeholder="Barcode numbers"><button type="button" id="oliImportCheck">Check My Food</button></div><div id="oliImportResult" aria-live="polite"></div><button type="button" class="alt" id="oliImportBack">‹ Back</button><button type="button" class="alt" id="oliImportHome">Home</button>';
  document.querySelector('main').insertBefore(panel,document.querySelector('footer'));
  let file=null,url=null,sequence=0;
- function clearPhoto(){sequence++;file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;$('oliImportManual').hidden=true;$('oliImportDigits').value='';}
+ function clearImportedResult(){lookupSeq++;$('oliImportResult').replaceChildren();}
+ function clearPhoto(){sequence++;clearImportedResult();file=null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportFile').value='';$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportStatus').textContent='';$('oliImportBarcode').disabled=false;$('oliImportManual').hidden=true;$('oliImportDigits').value='';}
  const previous=show;show=function(id){clearPhoto();panel.hidden=true;previous(id);};
  window.oliOpenPhotoImport=function(){show('home');$('home').hidden=true;panel.hidden=false;window.scrollTo(0,0);$('oliImportFile').click();};
  $('oliImportFile').onchange=()=>{
-   sequence++;file=$('oliImportFile').files[0]||null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportBarcode').disabled=false;$('oliImportStatus').textContent='';$('oliImportManual').hidden=true;$('oliImportDigits').value='';
+   sequence++;clearImportedResult();file=$('oliImportFile').files[0]||null;if(url){URL.revokeObjectURL(url);url=null;}$('oliImportImage').removeAttribute('src');$('oliImportPreview').hidden=true;$('oliImportBarcode').disabled=false;$('oliImportStatus').textContent='';$('oliImportManual').hidden=true;$('oliImportDigits').value='';
    if(!file)return;
    if(file.size>15000000){file=null;$('oliImportStatus').textContent='Photo too large. Choose a smaller photo.';return;}
    url=URL.createObjectURL(file);$('oliImportImage').src=url;$('oliImportPreview').hidden=false;
    void $('oliImportBarcode').onclick();
  };
- function lookupImported(code){show('food');manualFood();$('foodCode').value=code;lookupFood();}
+ async function lookupImported(code){const target=$('oliImportResult');const promise=lookupFood({code,target});const request=lookupSeq;await promise;if(request===lookupSeq&&!panel.hidden)target.scrollIntoView({block:'start'});}
+ $('oliImportDigits').addEventListener('input',clearImportedResult);
  $('oliImportCheck').onclick=()=>{const code=$('oliImportDigits').value.trim();if(!validCode(code)){$('oliImportStatus').textContent='Check all the numbers on your package and try again.';return;}lookupImported(code);};
  async function imageForScan(selected){const url=URL.createObjectURL(selected);try{const img=new Image();img.src=url;await img.decode();return img;}finally{URL.revokeObjectURL(url);}}
  async function scanVariant(img,rotation,contrast,crop){
@@ -478,7 +478,7 @@ const menu=document.createElement('div');menu.className='food-library-menu';cons
    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],'barcode.png',{type:'image/png'})):reject(Error('Image conversion failed')),'image/png'));
  }
  $('oliImportBarcode').onclick=async()=>{
-   if(!file)return;const token=++sequence,selected=file;
+   if(!file)return;clearImportedResult();const token=++sequence,selected=file;
    $('oliImportBarcode').disabled=true;$('oliImportManual').hidden=true;$('oliImportStatus').textContent='Looking for the barcode in your photo…';
    let scanner=null,reader=null;const active=()=>token===sequence&&!panel.hidden;
    try{
